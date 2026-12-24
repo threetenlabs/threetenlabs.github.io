@@ -1,0 +1,18 @@
+---
+import Article from '../../../../layouts/Article.astro';
+import { EMAIL } from '../../../../lib/site';
+const faq: [string, string][] = [
+  ['Is Y.A.S.S. free?', 'Yes. Y.A.S.S. is free on iPhone, Android and the web. The phone apps show ads between games, and you can remove them with a one-time purchase.'],
+  ['Can I play in my browser?', 'Yes, at threetenlabs.com/play. It works on computers, tablets and phones, with no download.'],
+  ['Why do I have to sign in for the Deal of the Day and leaderboards?', 'Signing in lets us know who set each score, so we can keep the leaderboards fair. You can play every other game as a guest.'],
+  ['What data do you collect?', 'Only what the game needs: a unique id, your display name and avatar, your game progress and achievements, and your purchases. You can change your display name and avatar at any time. Our privacy policy has the details.'],
+  ['How do I delete my account?', 'In the app, go to Settings, then User Profile, and tap Delete Account at the bottom of the screen. Or email us and we will remove your data.'],
+  ['Is every Deal of the Day winnable?', 'Yes. Every Deal of the Day has already been won by a player, so it can always be beaten.'],
+  ['How do I contact you?', `Email ${EMAIL}. We read every message.`],
+];
+const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+---
+<Article title="Y.A.S.S. frequently asked questions" description="Answers to common questions about Y.A.S.S. Spider Solitaire: price, playing in the browser, signing in, your data and deleting your account." crumbs={[{ href: '/yass/', label: 'Y.A.S.S.' }]} jsonLd={[ld]}>
+  {faq.map(([q, a]) => <><h2 style="font-size:1.25rem">{q}</h2><p>{a}</p></>)}
+  <p>Read more in our <a href="/yass/privacy/">privacy policy</a> and the <a href="/games/yass/delete/">account deletion steps</a>, or write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
+</Article>

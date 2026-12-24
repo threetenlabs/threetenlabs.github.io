@@ -1,0 +1,8 @@
+---
+import Article from '../../layouts/Article.astro';
+import { EMAIL } from '../../lib/site';
+---
+<Article title="Support" description="Get help with Y.A.S.S. and other Three Ten Labs games. Email hello@threetenlabs.com." promo={false}>
+  <p style="font-size:1.25rem">Email us at <a href={`mailto:${EMAIL}`}><b>{EMAIL}</b></a>. We read every message.</p>
+  <p>Many answers are already in the <a href="/games/yass/faq/">Y.A.S.S. FAQ</a>. To delete your account, follow <a href="/games/yass/delete/">these steps</a>.</p>
+</Article>

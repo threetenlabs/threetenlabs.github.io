@@ -1,0 +1,71 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE, GTM_ID } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Path of the page's own canonical URL, e.g. `/yass/`. Defaults to this page. */
+  canonical?: string;
+  ogImage?: string;
+  jsonLd?: object[];
+  noindex?: boolean;
+  /** Turns the page into a forwarder: crawlers and browsers both follow it. */
+  redirectTo?: string;
+}
+const { title, description, canonical, ogImage = '/img/brand/og.png', jsonLd = [], noindex = false, redirectTo } = Astro.props;
+const canonicalUrl = new URL(canonical ?? redirectTo ?? Astro.url.pathname, SITE).href;
+const fullTitle = title.includes('Three Ten Labs') ? title : `${title} | Three Ten Labs`;
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Three Ten Labs',
+  legalName: 'ThreeTen Labs LLC',
+  url: SITE + '/',
+  logo: SITE + '/img/brand/logo.png',
+  email: 'hello@threetenlabs.com',
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {(noindex || redirectTo) && <meta name="robots" content="noindex, follow" />}
+    {redirectTo && <meta http-equiv="refresh" content={`0; url=${redirectTo}`} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Three Ten Labs" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={new URL(ogImage, SITE).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#233049" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="/img/brand/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lexend:wght@500;700&display=swap" rel="stylesheet" />
+    <script type="application/ld+json" set:html={JSON.stringify([org, ...jsonLd])} />
+    <slot name="head" />
+    <script is:inline define:vars={{ GTM_ID }}>
+      (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',GTM_ID);
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main">
+      {redirectTo ? (
+        <section class="section"><div class="wrap"><p>This page has moved to <a href={redirectTo}>{new URL(redirectTo, SITE).href}</a>.</p></div></section>
+      ) : <slot />}
+    </main>
+    <Footer />
+  </body>
+</html>

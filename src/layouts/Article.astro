@@ -1,0 +1,75 @@
+---
+import Base from './Base.astro';
+import { SITE } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  lead?: string;
+  crumbs?: { href: string; label: string }[];
+  jsonLd?: object[];
+  /** Article schema for guides; off for policy pages. */
+  article?: boolean;
+  /** Show the "play now" box and the guides list. */
+  promo?: boolean;
+  updated?: string;
+}
+const { title, description, lead, crumbs = [], jsonLd = [], article = false, promo = true, updated } = Astro.props;
+const url = new URL(Astro.url.pathname, SITE).href;
+const ld = [...jsonLd];
+if (crumbs.length) {
+  ld.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [...crumbs, { href: Astro.url.pathname, label: title }].map((c, i) => ({
+      '@type': 'ListItem', position: i + 1, name: c.label, item: new URL(c.href, SITE).href,
+    })),
+  });
+}
+if (article) {
+  ld.push({
+    '@context': 'https://schema.org', '@type': 'Article', headline: title, description, url,
+    ...(updated ? { dateModified: updated } : {}),
+    author: { '@type': 'Organization', name: 'Three Ten Labs' },
+    publisher: { '@type': 'Organization', name: 'Three Ten Labs', logo: { '@type': 'ImageObject', url: SITE + '/img/brand/logo.png' } },
+  });
+}
+const guides = [
+  ['/spider-solitaire/how-to-play/', 'How to play spider solitaire'],
+  ['/spider-solitaire/strategy/', 'Strategy: tips that win more games'],
+  ['/spider-solitaire/suits/', '1, 2 or 4 suits?'],
+  ['/spider-solitaire/winnable/', 'Is every deal winnable?'],
+  ['/yass/scoring/', 'How scoring works in Y.A.S.S.'],
+  ['/games/yass/faq/', 'Y.A.S.S. FAQ'],
+];
+---
+<Base title={title} description={description} jsonLd={ld}>
+  <section class="page-head">
+    <div class="wrap">
+      {crumbs.length > 0 && (
+        <nav class="crumbs" aria-label="Breadcrumb">{crumbs.map((c) => <><a href={c.href}>{c.label}</a> / </>)}{title}</nav>
+      )}
+      <h1>{title}</h1>
+      {lead && <p>{lead}</p>}
+    </div>
+  </section>
+  <div class="wrap article-layout">
+    <article class="prose">
+      <slot />
+      {promo && (
+        <div class="cta-band">
+          <h2>Play a game now</h2>
+          <p>Y.A.S.S. is free spider solitaire for your browser, iPhone and Android, with a Deal of the Day at every suit count.</p>
+          <a class="btn btn-dark" href="/play/">Play free in your browser</a>
+        </div>
+      )}
+    </article>
+    {promo && (
+      <aside class="aside">
+        <h2>Spider solitaire guides</h2>
+        <ul>{guides.filter(([h]) => h !== Astro.url.pathname).map(([h, l]) => <li><a href={h}>{l}</a></li>)}</ul>
+        <a class="btn btn-primary" href="/play/" style="width:100%">Play Y.A.S.S. free</a>
+      </aside>
+    )}
+  </div>
+</Base>
