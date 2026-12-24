@@ -47,7 +47,10 @@ const guides = [
   <section class="page-head">
     <div class="wrap">
       {crumbs.length > 0 && (
-        <nav class="crumbs" aria-label="Breadcrumb">{crumbs.map((c) => <><a href={c.href}>{c.label}</a> / </>)}{title}</nav>
+        <nav class="crumbs" aria-label="Breadcrumb">
+          {crumbs.map((c) => <><a href={c.href}>{c.label}</a> / </>)}
+          <span>{title}</span>
+        </nav>
       )}
       <h1>{title}</h1>
       {lead && <p>{lead}</p>}
@@ -60,15 +63,19 @@ const guides = [
         <div class="cta-band">
           <h2>Play a game now</h2>
           <p>Y.A.S.S. is free spider solitaire for your browser, iPhone and Android, with a Deal of the Day at every suit count.</p>
-          <a class="btn btn-dark" href="/play/">Play free in your browser</a>
+          <a class="btn btn-dark" href="/play/">Play free in browser</a>
         </div>
       )}
     </article>
     {promo && (
       <aside class="aside">
         <h2>Spider solitaire guides</h2>
-        <ul>{guides.filter(([h]) => h !== Astro.url.pathname).map(([h, l]) => <li><a href={h}>{l}</a></li>)}</ul>
-        <a class="btn btn-primary" href="/play/" style="width:100%">Play Y.A.S.S. free</a>
+        <ul>
+          {guides.filter(([h]) => h !== Astro.url.pathname).map(([h, l]) => (
+            <li><a href={h}>{l}</a></li>
+          ))}
+        </ul>
+        <a class="btn btn-dark" href="/play/" style="width:100%">Play Y.A.S.S. free</a>
       </aside>
     )}
   </div>

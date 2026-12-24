@@ -1,21 +1,52 @@
 ---
 import Base from '../../layouts/Base.astro';
 const guides = [
-  ['/spider-solitaire/how-to-play/', 'How to play spider solitaire', 'The rules in five minutes: the layout, legal moves, dealing and winning.'],
-  ['/spider-solitaire/strategy/', 'Strategy: tips that win more games', 'Ten habits that turn lost games into wins.'],
-  ['/spider-solitaire/suits/', '1, 2 or 4 suits?', 'What changes between the three levels, and where to start.'],
-  ['/spider-solitaire/winnable/', 'Is every deal winnable?', 'Why some deals can’t be won, and how the Deal of the Day always can.'],
-  ['/yass/scoring/', 'How scoring works in Y.A.S.S.', 'Moves, time, undo and hints: what raises your score.'],
+  ['01', '/spider-solitaire/how-to-play/', 'How to play spider solitaire', 'The rules in five minutes: the layout, legal moves, dealing and winning.'],
+  ['02', '/spider-solitaire/strategy/', 'Strategy: tips that win more games', 'Ten habits that turn lost games into wins.'],
+  ['03', '/spider-solitaire/suits/', '1, 2 or 4 suits?', 'What changes between the three levels, and where to start.'],
+  ['04', '/spider-solitaire/winnable/', 'Is every deal winnable?', 'Why some deals can’t be won, and how the Deal of the Day always can.'],
+  ['05', '/yass/scoring/', 'How scoring works in Y.A.S.S.', 'Moves, time, undo and hints: what raises your score.'],
 ];
 ---
-<Base title="Spider solitaire guides: rules, strategy and tips" description="Free spider solitaire guides from the makers of Y.A.S.S.: how to play, strategy tips, choosing 1, 2 or 4 suits, and whether every deal can be won.">
-  <section class="page-head"><div class="wrap"><h1>Spider solitaire guides</h1><p>Rules, strategy and tips, from the people who make Y.A.S.S.</p></div></section>
-  <section class="section"><div class="wrap grid">
-    {guides.map(([h, t, d]) => <a class="card" href={h} style="padding:26px"><h2 style="font-size:1.3rem">{t}</h2><p style="color:var(--body);margin:0">{d}</p></a>)}
-  </div></section>
-  <section class="section tint" style="text-align:center"><div class="wrap">
-    <h2>Practice while you read</h2>
-    <p class="lead" style="margin:0 auto 24px">Y.A.S.S. is free in your browser. No download, no account.</p>
-    <a class="btn btn-dark" href="/play/">Play spider solitaire free</a>
-  </div></section>
+<Base
+  title="Spider solitaire guides: rules, strategy and tips"
+  description="Free spider solitaire guides from the makers of Y.A.S.S.: how to play, strategy tips, choosing 1, 2 or 4 suits, and whether every deal can be won."
+>
+  <section class="page-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/yass/">Y.A.S.S.</a> / Guides</nav>
+      <h1>Spider solitaire guides</h1>
+      <p>Rules, strategy and tips, written by the people who build Y.A.S.S.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid">
+      {guides.map(([num, href, title, desc]) => (
+        <a class="panel" href={href}>
+          <div>
+            <span class="tag">Guide {num}</span>
+            <h3>{title}</h3>
+            <p>{desc}</p>
+          </div>
+          <div class="panel-foot">
+            <span>Read guide</span>
+            <span aria-hidden="true">→</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="section tight" data-game="yass">
+    <div class="wrap">
+      <div class="closing-banner">
+        <div>
+          <h2>Practice while you read.</h2>
+          <p>Y.A.S.S. is free in your browser. No download, no account required.</p>
+        </div>
+        <a class="btn btn-game" href="/play/">Play spider solitaire free</a>
+      </div>
+    </div>
+  </section>
 </Base>

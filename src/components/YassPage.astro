@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import StoreButtons from './StoreButtons.astro';
+import GameCartridge from './GameCartridge.astro';
 import { REVIEWS } from '../lib/reviews';
 import { SITE, APP_STORE_ID, appStoreUrl, playStoreUrl } from '../lib/site';
 
@@ -31,14 +31,6 @@ const app = {
   publisher: { '@type': 'Organization', name: 'Three Ten Labs', url: SITE + '/' },
   sameAs: [`https://apps.apple.com/app/id${APP_STORE_ID}`, 'https://play.google.com/store/apps/details?id=com.threetenlabs.spidersolitaire'],
 };
-const features = [
-  ['Deal of the Day', 'One winnable deal for everyone, each day, at 1, 2 and 4 suits, with its own leaderboard.'],
-  ['Slide-back undo', 'Undo as often as you like. On your phone, hold Undo and slide back to exactly the move you want.'],
-  ['Hints when stuck', 'Tap the bulb for a good move. Tap a card and it finds the best place by itself.'],
-  ['Made for your screen', 'On a computer, cards size to your window and keyboard shortcuts are one key away.'],
-  ['Challenge a friend', 'Share any deal and see who scores higher on exactly the same cards.'],
-  ['Readable cards', 'Four-colour decks, large card corners and Reduce Motion.'],
-];
 ---
 <Base
   title="Y.A.S.S. Spider Solitaire: play free in your browser"
@@ -68,38 +60,136 @@ const features = [
     </script>
   </Fragment>
 
-  <section class="hero">
-    <div class="wrap split">
-      <div>
-        <div style="display:flex;align-items:center;gap:16px;margin-bottom:22px">
-          <img src="/img/yass/icon-256.webp" alt="Y.A.S.S. app icon" width="76" height="76" style="border-radius:18px;box-shadow:0 0 0 3px var(--cyan)" />
-          <span style="color:#d3dcea;line-height:1.45">★★★★★ 5.0 on the App Store<br />Free on iPhone, Android and the web</span>
-        </div>
-        <h1>Y.A.S.S. Spider Solitaire</h1>
-        <p class="lead">Yet Another Spider Solitaire: free, with 1, 2 and 4 suits, a Deal of the Day and undo with no limit. Play it here, or take it with you.</p>
-        <div class="btn-row" style="margin:28px 0 16px"><a class="btn btn-primary" href="/play/">Play free in your browser</a></div>
-        <div class="btn-row"><StoreButtons campaign={campaign} /></div>
-      </div>
-      <img class="shot" src="/img/yass/board-desktop.webp" alt="Y.A.S.S. spider solitaire in a browser window" width="1600" height="900" />
+  <section class="studio-hero lab-grid">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/games/">Games</a> / Y.A.S.S.</nav>
+      <GameCartridge
+        id="yass"
+        code="01 / Card Game"
+        rating="5.0 on the App Store"
+        title="Y.A.S.S. Spider Solitaire"
+        subtitle="Yet Another Spider Solitaire · Free on iOS, Android & Web"
+        description="1, 2 and 4 suits, a daily winnable deal, and undo with no limit. Play right in your browser, or take your stats and leaderboards on your phone."
+        icon="/img/yass/icon-256.webp"
+        iconAlt="Y.A.S.S. app icon"
+        screenshot="/img/yass/board-desktop.webp"
+        screenshotAlt="Y.A.S.S. spider solitaire in a browser window"
+        stageUrl="threetenlabs.com/play"
+        playHref="/play/"
+        playLabel="Play free in browser"
+        campaign={campaign}
+        asHero
+      />
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" data-game="yass">
     <div class="wrap">
-      <h2>Why players stay</h2>
-      <div class="grid" style="margin-top:28px">
-        {features.map(([h, p]) => <div class="feature"><h3>{h}</h3><p>{p}</p></div>)}
+      <div class="section-head">
+        <h2>Why players stay</h2>
+        <a href="/games/yass/faq/">Read the FAQ →</a>
+      </div>
+
+      <div class="bento-6">
+        <div class="bento-tile bento-span-4 accent-dark">
+          <div>
+            <span class="cartridge-code">Daily · Guaranteed Winnable</span>
+            <h3 style="margin-top:14px;color:#fff;font-size:1.55rem">Deal of the Day</h3>
+            <p style="max-width:54ch">
+              One verified winnable deal for everyone each day, at 1, 2 and 4 suits, with its own global leaderboard. Same starting board, pure skill.
+            </p>
+            <div class="dotd-stats">
+              <div class="dotd-stat"><strong>3 Boards</strong><span>1, 2 &amp; 4 suits daily</span></div>
+              <div class="dotd-stat"><strong>Verified</strong><span>Every deal winnable</span></div>
+              <div class="dotd-stat"><strong>Shared</strong><span>Cross-platform ranks</span></div>
+            </div>
+          </div>
+          <div>
+            <a class="btn btn-game btn-compact" href="/play/">Play today's deal</a>
+          </div>
+        </div>
+
+        <div class="bento-tile bento-span-2 accent-tint">
+          <div>
+            <h3>1, 2, or 4 suits</h3>
+            <p>Pick your pace, from a relaxed break to the full expert challenge.</p>
+          </div>
+          <div class="suit-rows" aria-label="Suit difficulty levels">
+            <div class="suit-row"><strong>1 Suit</strong><span class="suit-pips">♠</span></div>
+            <div class="suit-row"><strong>2 Suits</strong><span class="suit-pips">♠ <span class="suit-red">♥</span></span></div>
+            <div class="suit-row"><strong>4 Suits</strong><span class="suit-pips">♠ <span class="suit-red">♥ ♦</span> ♣</span></div>
+          </div>
+        </div>
+
+        <div class="bento-tile bento-span-3">
+          <div>
+            <h3>Slide-back undo</h3>
+            <p>
+              Undo as far back as you like. On your phone, hold Undo and scrub smoothly back to the exact move where a game turned.
+            </p>
+          </div>
+          <div class="undo-track" aria-hidden="true">
+            <span>Move 12</span>
+            <span class="undo-bar"></span>
+            <span>Move 38</span>
+          </div>
+        </div>
+
+        <div class="bento-tile bento-span-3">
+          <div>
+            <h3>Challenge a friend</h3>
+            <p>
+              Share any deal with a single link and compete head-to-head on the exact same 104 cards. Who clears it in fewer moves?
+            </p>
+          </div>
+          <div class="undo-track" aria-hidden="true">
+            <span>threetenlabs.com/games/yass/?shareId=...</span>
+          </div>
+        </div>
+
+        <div class="bento-tile bento-span-3">
+          <div>
+            <h3>Smart tap &amp; keyboard shortcuts</h3>
+            <p>
+              Tap any card and it lands in the best spot automatically. On desktop, cards scale to your window with instant keys.
+            </p>
+          </div>
+          <div class="kbd-row" aria-label="Keyboard shortcuts">
+            <span class="kbd-chip"><kbd>D</kbd> Deal</span>
+            <span class="kbd-chip"><kbd>U</kbd> Undo</span>
+            <span class="kbd-chip"><kbd>H</kbd> Hint</span>
+            <span class="kbd-chip"><kbd>N</kbd> New</span>
+          </div>
+        </div>
+
+        <div class="bento-tile bento-span-3">
+          <div>
+            <h3>Readable, calm cards</h3>
+            <p>
+              Optional four-colour decks, oversized corner ranks for quick scanning, hints when you are stuck, and full Reduce Motion support.
+            </p>
+          </div>
+          <div style="font-size:0.9rem;font-weight:600">
+            <a href="/yass/scoring/">See how scoring works →</a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
   {REVIEWS.length > 0 && (
-    <section class="section" style="padding-top:0">
+    <section class="section" style="padding-top:0" data-game="yass">
       <div class="wrap">
-        <h2>What players say</h2>
-        <div class="grid" style="margin-top:24px">
+        <div class="section-head">
+          <h2>What players say</h2>
+        </div>
+        <div class="grid">
           {REVIEWS.map((r) => (
-            <figure class="quote"><div class="stars" aria-label="5 stars">★★★★★</div><blockquote>{r.quote}</blockquote><figcaption>{r.name}, {r.store}</figcaption></figure>
+            <figure class="quote">
+              <div class="stars" aria-label="5 stars">★★★★★</div>
+              <blockquote>{r.quote}</blockquote>
+              <figcaption>{r.name} · {r.store}</figcaption>
+            </figure>
           ))}
         </div>
       </div>
@@ -110,11 +200,15 @@ const features = [
     <div class="wrap split" style="align-items:flex-start">
       <article style="flex:2 1 520px">
         <h2>How to play spider solitaire</h2>
-        <p style="color:#34435c">Spider solitaire uses two decks, 104 cards, dealt into ten columns. Build down from King to Ace. Only a run of one suit moves as a group, and a complete King-to-Ace run of one suit leaves the table. Clear all eight runs to win. When you run out of moves, deal one new card onto every column.</p>
-        <p style="color:#34435c"><b>1 suit</b> is relaxed and most deals can be won. <b>2 suits</b> is the classic step up. <b>4 suits</b> is the expert game.</p>
-        <p><a href="/spider-solitaire/how-to-play/">The full rules, with tips</a></p>
+        <p style="color:var(--body);max-width:62ch">
+          Spider solitaire uses two decks, 104 cards, dealt into ten columns. Build down from King to Ace. Only a run of one suit moves as a group, and a complete King-to-Ace run of one suit leaves the table. Clear all eight runs to win. When you run out of moves, deal one new card onto every column.
+        </p>
+        <p style="color:var(--body);max-width:62ch">
+          <b>1 suit</b> is relaxed and most deals can be won. <b>2 suits</b> is the classic step up. <b>4 suits</b> is the expert game.
+        </p>
+        <p><a href="/spider-solitaire/how-to-play/">Read the full rules with tips →</a></p>
       </article>
-      <aside class="aside" style="background:#fff">
+      <aside class="aside">
         <h2>Spider solitaire guides</h2>
         <ul>
           <li><a href="/spider-solitaire/how-to-play/">How to play spider solitaire</a></li>
@@ -128,11 +222,15 @@ const features = [
     </div>
   </section>
 
-  <section class="section" style="text-align:center">
+  <section class="section" data-game="yass">
     <div class="wrap">
-      <h2>Today's deal is waiting.</h2>
-      <p class="lead" style="margin:0 auto 28px">No download and no account needed. Sign in with Google and your scores reach the same leaderboards as the app.</p>
-      <a class="btn btn-dark" href="/play/">Play free in your browser</a>
+      <div class="closing-banner">
+        <div>
+          <h2>Today's deal is waiting.</h2>
+          <p>No download and no account needed. Sign in with Google and your browser scores reach the same leaderboards as the phone apps.</p>
+        </div>
+        <a class="btn btn-game" href="/play/">Play free in browser</a>
+      </div>
     </div>
   </section>
 </Base>

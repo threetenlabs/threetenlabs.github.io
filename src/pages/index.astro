@@ -1,60 +1,118 @@
 ---
 import Base from '../layouts/Base.astro';
+import GameCartridge from '../components/GameCartridge.astro';
 import { EMAIL, PEOPLE } from '../lib/site';
 ---
-<Base title="Three Ten Labs: small games, made with care" description="Three Ten Labs is a two-person game studio. We make Y.A.S.S., a free spider solitaire you can play in your browser, on iPhone and on Android.">
-  <section class="hero">
-    <div class="hero-ring" aria-hidden="true"></div>
+<Base
+  title="Three Ten Labs: small games, made with care"
+  description="Three Ten Labs is a two-person indie game studio. Play Y.A.S.S., our free spider solitaire, in your browser, on iPhone and on Android."
+>
+  <section class="studio-hero lab-grid">
     <div class="wrap">
-      <p class="eyebrow">An independent game studio</p>
-      <h1>Small games,<br />made with care.</h1>
-      <p class="lead">We are Ryan and Michael. We make small, polished games for phones and the web, starting with Y.A.S.S., our spider solitaire.</p>
-      <div class="btn-row" style="margin-top:32px">
-        <a class="btn btn-primary" href="/play/">Play Y.A.S.S. free</a>
-        <a class="btn btn-ghost" href="/about/">About the studio</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="games">
-    <div class="wrap">
-      <h2>Our games</h2>
-      <div class="grid-2" style="margin-top:28px">
-        <a class="card" href="/yass/">
-          <img src="/img/yass/board-desktop-800.webp" alt="A Y.A.S.S. spider solitaire game in progress" width="800" height="450" style="aspect-ratio:16/9;object-fit:cover" />
-          <div class="card-body">
-            <img src="/img/yass/icon-256.webp" alt="" width="64" height="64" />
-            <div>
-              <h3>Y.A.S.S. Spider Solitaire</h3>
-              <p>★★★★★ 5.0 on the App Store · iPhone, Android and web</p>
-            </div>
-          </div>
-        </a>
-        <div class="slot">
-          <img src="/img/brand/logo.png" alt="" width="120" height="62" />
-          <h3 style="font-weight:700">Something new is in the lab</h3>
-          <p>Our next release will land here.</p>
+      <div class="studio-intro rise">
+        <div>
+          <span class="tag tag-pill"><span class="status-dot" aria-hidden="true"></span>Three Ten Labs · Est. 03.10</span>
+          <h1>Small games,<br />made with care.</h1>
+        </div>
+        <div class="studio-intro-copy">
+          <p>
+            Two software engineers in Ohio and Minnesota building the games we want on our own phones. One title at a time, built to last.
+          </p>
+          <a href="/about/">Meet Ryan &amp; Michael →</a>
         </div>
       </div>
+
+      <GameCartridge
+        id="yass"
+        code="01 / Released"
+        rating="5.0 App Store"
+        title="Y.A.S.S. Spider Solitaire"
+        subtitle="Yet Another Spider Solitaire · iOS, Android & Web"
+        description="Free spider solitaire with 1, 2 and 4 suits, a winnable Deal of the Day, and slide-back undo. No download or account required to play."
+        icon="/img/yass/icon-256.webp"
+        iconAlt="Y.A.S.S. app icon"
+        screenshot="/img/yass/board-desktop-800.webp"
+        screenshotAlt="A Y.A.S.S. spider solitaire game in progress in a browser window"
+        screenshotWidth={800}
+        screenshotHeight={450}
+        stageUrl="threetenlabs.com/play"
+        playHref="/play/"
+        playLabel="Play free in browser"
+        detailsHref="/yass/"
+        campaign="website"
+      />
     </div>
   </section>
 
-  <section class="section tint">
-    <div class="wrap grid">
-      <div>
-        <h3 style="font-weight:700">Two people, one studio</h3>
-        <p style="color:var(--body)">Ryan Sites and Michael Helfer, making the games we want on our own phones.</p>
-        {PEOPLE.map((p, i) => <>{i > 0 && ' · '}<a href={p.linkedin} rel="noopener">{p.name.split(' ')[0]} on LinkedIn</a></>)}
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>From the lab</h2>
+        <a href="/games/">All releases →</a>
       </div>
-      <div>
-        <h3 style="font-weight:700">Learn to play</h3>
-        <p style="color:var(--body)">Rules and strategy guides for the games we make, starting with spider solitaire.</p>
-        <a href="/spider-solitaire/">Read the guides</a>
+
+      <div class="lab-bento">
+        <div class="panel panel-lab">
+          <div>
+            <span class="tag"><span class="status-dot" aria-hidden="true"></span>02 / In progress</span>
+            <h3>Something new is taking shape</h3>
+            <p>
+              We work on one game at a time until it feels right in your hand. Our next project is in early prototyping and will land here when it is ready to play.
+            </p>
+          </div>
+          <div class="panel-foot">
+            <div class="panel-foot-links">
+              <a href="/about/">Studio story</a>
+              <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+            </div>
+          </div>
+        </div>
+
+        <a class="panel" href="/blog/making-yass-spider-solitaire/">
+          <div>
+            <span class="tag">Devlog</span>
+            <h3>The making of Y.A.S.S.</h3>
+            <p>
+              How a Flutter learning project turned into our first shipped mobile and browser game.
+            </p>
+          </div>
+          <div class="panel-foot">
+            <span>Read Ryan's write-up</span>
+            <span aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <a class="panel" href="/spider-solitaire/">
+          <div>
+            <span class="tag">Guides</span>
+            <h3>Spider solitaire handbook</h3>
+            <p>
+              Rules in five minutes, ten habits that win more deals, 1 vs. 4 suits, and how scoring works.
+            </p>
+          </div>
+          <div class="panel-foot">
+            <span>Browse 5 guides</span>
+            <span aria-hidden="true">→</span>
+          </div>
+        </a>
       </div>
-      <div>
-        <h3 style="font-weight:700">Say hello</h3>
-        <p style="color:var(--body)">Questions, bugs or ideas. We read every email.</p>
-        <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="wrap">
+      <div class="founder-strip">
+        <div>
+          <h3 style="margin:0 0 4px">Two people, shared birthday, direct inbox.</h3>
+          <p>
+            Questions, bug reports, or ideas for what we should build next? We read every email at <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+          </p>
+        </div>
+        <div class="founder-links">
+          {PEOPLE.map((p) => (
+            <a class="btn btn-outline" href={p.linkedin} rel="noopener">{p.name.split(' ')[0]} on LinkedIn</a>
+          ))}
+        </div>
       </div>
     </div>
   </section>

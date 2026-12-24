@@ -1,0 +1,97 @@
+---
+import StoreButtons from './StoreButtons.astro';
+
+interface Props {
+  id: string;
+  code: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  rating?: string;
+  icon: string;
+  iconAlt: string;
+  screenshot: string;
+  screenshotAlt: string;
+  screenshotWidth?: number;
+  screenshotHeight?: number;
+  stageUrl: string;
+  playHref: string;
+  playLabel?: string;
+  detailsHref?: string;
+  campaign?: string;
+  asHero?: boolean;
+}
+
+const {
+  id,
+  code,
+  title,
+  subtitle,
+  description,
+  rating,
+  icon,
+  iconAlt,
+  screenshot,
+  screenshotAlt,
+  screenshotWidth = 1600,
+  screenshotHeight = 900,
+  stageUrl,
+  playHref,
+  playLabel = 'Play free in browser',
+  detailsHref,
+  campaign = 'website',
+  asHero = false,
+} = Astro.props;
+---
+<article class="cartridge rise-delay" data-game={id}>
+  <div class="cartridge-grid">
+    <div>
+      <div class="cartridge-meta">
+        <span class="cartridge-code">{code}</span>
+        {rating && <span class="cartridge-rating"><strong>★★★★★</strong> {rating}</span>}
+      </div>
+
+      <div class="cartridge-title-row">
+        <img class="game-icon" src={icon} alt={iconAlt} width="64" height="64" />
+        <div>
+          {asHero ? <h1>{title}</h1> : <h2>{title}</h2>}
+          <p class="cartridge-sub">{subtitle}</p>
+        </div>
+      </div>
+
+      <p class="cartridge-desc">{description}</p>
+
+      <div class="btn-row">
+        <a class="btn btn-game" href={playHref}>{playLabel}</a>
+        {detailsHref && <a class="btn btn-game-ghost" href={detailsHref}>About the game</a>}
+      </div>
+
+      <div class="cartridge-stores">
+        <div class="btn-row">
+          <StoreButtons campaign={campaign} />
+        </div>
+      </div>
+    </div>
+
+    <a class="stage-link" href={playHref} aria-label={`${playLabel}: ${title}`}>
+      <div class="stage-chrome" aria-hidden="true">
+        <div class="stage-dots">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <span class="stage-url">{stageUrl}</span>
+      </div>
+      <div class="stage-media">
+        <img
+          src={screenshot}
+          alt={screenshotAlt}
+          width={screenshotWidth}
+          height={screenshotHeight}
+          loading={asHero ? 'eager' : 'eager'}
+        />
+        <span class="stage-play-pill" aria-hidden="true">▶ Play now</span>
+      </div>
+    </a>
+  </div>
+</article>

@@ -3,15 +3,25 @@ const path = Astro.url.pathname;
 const links = [
   { href: '/games/', label: 'Games' },
   { href: '/spider-solitaire/', label: 'Guides' },
+  { href: '/blog/', label: 'Blog' },
   { href: '/about/', label: 'About' },
   { href: '/support/', label: 'Support' },
 ];
 ---
 <header class="site-header">
   <div class="wrap">
-    <a class="logo" href="/" aria-label="Three Ten Labs home"><img src="/img/brand/logo.png" alt="Three Ten Labs" width="174" height="90" /></a>
-    <nav class="site-nav" aria-label="Main">
-      {links.map((l) => <a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>{l.label}</a>)}
-    </nav>
+    <a class="logo" href="/" aria-label="Three Ten Labs home">
+      <img src="/img/brand/logo.png" alt="Three Ten Labs" width="174" height="90" />
+    </a>
+    <div class="nav-group">
+      <nav class="site-nav" aria-label="Main">
+        {links.map((l) => (
+          <a href={l.href} aria-current={path.startsWith(l.href) ? 'page' : undefined}>
+            {l.label}
+          </a>
+        ))}
+      </nav>
+      <a class="nav-cta" href="/play/">Play Y.A.S.S.</a>
+    </div>
   </div>
 </header>

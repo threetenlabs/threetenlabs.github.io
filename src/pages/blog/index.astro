@@ -2,8 +2,25 @@
 import Base from '../../layouts/Base.astro';
 ---
 <Base title="Blog" description="Notes from Three Ten Labs on building games.">
-  <section class="page-head"><div class="wrap"><h1>Blog</h1><p>Notes on building games.</p></div></section>
-  <section class="section"><div class="wrap grid-2">
-    <a class="card" href="/blog/making-yass-spider-solitaire/" style="padding:26px"><h2 style="font-size:1.3rem">The making of Y.A.S.S. Spider Solitaire</h2><p style="color:var(--body);margin:0">Ryan Sites · April 26, 2024</p></a>
-  </div></section>
+  <section class="page-head">
+    <div class="wrap">
+      <h1>Blog</h1>
+      <p>Notes from the studio on designing and shipping small games.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap grid-2">
+      <a class="panel" href="/blog/making-yass-spider-solitaire/">
+        <div>
+          <span class="tag">April 26, 2024 · Ryan Sites</span>
+          <h3>The making of Y.A.S.S. Spider Solitaire</h3>
+          <p>How a Flutter side project turned into a cross-platform spider solitaire game.</p>
+        </div>
+        <div class="panel-foot">
+          <span>Read article</span>
+          <span aria-hidden="true">→</span>
+        </div>
+      </a>
+    </div>
+  </section>
 </Base>
