@@ -1,0 +1,5 @@
+---
+import Article from './Article.astro';
+const { frontmatter } = Astro.props;
+---
+<Article title={frontmatter.title} description={frontmatter.description} crumbs={[{ href: '/yass/', label: 'Y.A.S.S.' }]} promo={false}><slot /></Article>

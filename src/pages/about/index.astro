@@ -1,0 +1,13 @@
+---
+import Article from '../../layouts/Article.astro';
+import { EMAIL, PEOPLE } from '../../lib/site';
+---
+<Article title="About Three Ten Labs" description="Three Ten Labs is a two-person game studio, Ryan Sites and Michael Helfer, making small, polished games for phones and the web." lead="Two people, one studio, and a shared birthday." promo={false}>
+  <p>Three Ten Labs is Ryan Sites and Michael Helfer, two software engineers in Ohio and Minnesota. In 2023 we both happened to be learning Flutter, and one of us had already started a spider solitaire. We joined forces, and since we were both born on the 10th of March, the company became ThreeTen Labs.</p>
+  <p>Our first game, <a href="/yass/">Y.A.S.S. (Yet Another Spider Solitaire)</a>, came out in April 2024 on iPhone and Android, and now plays in the browser too. We make small games we want to play ourselves, and we take care over the details: fair daily deals, an undo you can trust, and no clutter between you and the game.</p>
+  <h2>The people</h2>
+  <ul>{PEOPLE.map((p) => <li><b>{p.name}</b>: <a href={p.linkedin} rel="noopener">LinkedIn</a></li>)}</ul>
+  <h2>Get in touch</h2>
+  <p>Press, partnerships, bugs or ideas: <a href={`mailto:${EMAIL}`}>{EMAIL}</a>. Writing about Y.A.S.S.? The <a href="/press/">press kit</a> has the facts.</p>
+  <p>Want the story of how Y.A.S.S. was built? Ryan wrote it up in <a href="/blog/making-yass-spider-solitaire/">The making of Y.A.S.S.</a></p>
+</Article>

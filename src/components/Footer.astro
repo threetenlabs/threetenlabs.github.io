@@ -1,0 +1,17 @@
+---
+import { EMAIL, PEOPLE } from '../lib/site';
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <a href="/" aria-label="Three Ten Labs home"><img src="/img/brand/logo-light.png" alt="Three Ten Labs" width="109" height="56" loading="lazy" /></a>
+    <nav aria-label="Footer">
+      <a href="/yass/">Y.A.S.S.</a>
+      <a href="/spider-solitaire/">Guides</a>
+      <a href="/games/yass/faq/">FAQ</a>
+      <a href="/yass/privacy/">Privacy</a>
+      <a href="/support/">Support</a>
+      {PEOPLE.map((p) => <a href={p.linkedin} rel="noopener">{p.name.split(' ')[0]} on LinkedIn</a>)}
+    </nav>
+    <p style="margin:0">© {new Date().getFullYear()} ThreeTen Labs LLC · <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+  </div>
+</footer>

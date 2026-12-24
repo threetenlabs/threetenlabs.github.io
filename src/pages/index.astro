@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import { EMAIL, PEOPLE } from '../lib/site';
+---
+<Base title="Three Ten Labs: small games, made with care" description="Three Ten Labs is a two-person game studio. We make Y.A.S.S., a free spider solitaire you can play in your browser, on iPhone and on Android.">
+  <section class="hero">
+    <div class="hero-ring" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="eyebrow">An independent game studio</p>
+      <h1>Small games,<br />made with care.</h1>
+      <p class="lead">We are Ryan and Michael. We make small, polished games for phones and the web, starting with Y.A.S.S., our spider solitaire.</p>
+      <div class="btn-row" style="margin-top:32px">
+        <a class="btn btn-primary" href="/play/">Play Y.A.S.S. free</a>
+        <a class="btn btn-ghost" href="/about/">About the studio</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="games">
+    <div class="wrap">
+      <h2>Our games</h2>
+      <div class="grid-2" style="margin-top:28px">
+        <a class="card" href="/yass/">
+          <img src="/img/yass/board-desktop-800.webp" alt="A Y.A.S.S. spider solitaire game in progress" width="800" height="450" style="aspect-ratio:16/9;object-fit:cover" />
+          <div class="card-body">
+            <img src="/img/yass/icon-256.webp" alt="" width="64" height="64" />
+            <div>
+              <h3>Y.A.S.S. Spider Solitaire</h3>
+              <p>★★★★★ 5.0 on the App Store · iPhone, Android and web</p>
+            </div>
+          </div>
+        </a>
+        <div class="slot">
+          <img src="/img/brand/logo.png" alt="" width="120" height="62" />
+          <h3 style="font-weight:700">Something new is in the lab</h3>
+          <p>Our next release will land here.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tint">
+    <div class="wrap grid">
+      <div>
+        <h3 style="font-weight:700">Two people, one studio</h3>
+        <p style="color:var(--body)">Ryan Sites and Michael Helfer, making the games we want on our own phones.</p>
+        {PEOPLE.map((p, i) => <>{i > 0 && ' · '}<a href={p.linkedin} rel="noopener">{p.name.split(' ')[0]} on LinkedIn</a></>)}
+      </div>
+      <div>
+        <h3 style="font-weight:700">Learn to play</h3>
+        <p style="color:var(--body)">Rules and strategy guides for the games we make, starting with spider solitaire.</p>
+        <a href="/spider-solitaire/">Read the guides</a>
+      </div>
+      <div>
+        <h3 style="font-weight:700">Say hello</h3>
+        <p style="color:var(--body)">Questions, bugs or ideas. We read every email.</p>
+        <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+      </div>
+    </div>
+  </section>
+</Base>

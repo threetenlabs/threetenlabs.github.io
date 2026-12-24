@@ -1,0 +1,16 @@
+---
+import Article from '../../../../layouts/Article.astro';
+import { EMAIL } from '../../../../lib/site';
+---
+<Article title="Delete your Y.A.S.S. account" description="How to delete your Y.A.S.S. Spider Solitaire account and data, from inside the app or by email." crumbs={[{ href: '/yass/', label: 'Y.A.S.S.' }]} promo={false}>
+  <p class="note"><b>This can't be undone.</b> Deleting your account removes your scores, achievements and game history for good.</p>
+  <h2>In the app</h2>
+  <ol>
+    <li>Open the main menu and go to <b>Settings</b>, then <b>User Profile</b>.</li>
+    <li>At the bottom of the screen, tap <b>Delete Account</b>.</li>
+    <li>Confirm the deletion.</li>
+  </ol>
+  <img src="/img/yass/profile.png" alt="The User Profile screen in Y.A.S.S., with Delete Account at the bottom" width="250" style="width:250px;border-radius:14px;margin:1em 0" loading="lazy" />
+  <h2>By email</h2>
+  <p>If you can't open the app, email <a href={`mailto:${EMAIL}`}>{EMAIL}</a> from the address you signed in with, and we will delete your account and data for you.</p>
+</Article>

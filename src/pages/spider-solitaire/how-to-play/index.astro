@@ -1,0 +1,42 @@
+---
+import Article from '../../../layouts/Article.astro';
+const faq = [
+  ['How many cards are in spider solitaire?', 'Two standard decks, 104 cards in all. At 1 suit they are all spades, at 2 suits spades and hearts, and at 4 suits every suit.'],
+  ['Can you move a run of mixed suits?', 'No. You can place a card on any card one rank higher, whatever its suit, but only a run of one suit moves as a group.'],
+  ['What happens to a finished run?', 'A complete King-to-Ace run in one suit leaves the table. Clear all eight runs and you win.'],
+];
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+---
+<Article title="How to play spider solitaire" description="The rules of spider solitaire in plain words: the layout, which moves are allowed, dealing a new row, and how to win. With tips for your first games." lead="The rules in five minutes, from the first deal to the last run." crumbs={[{ href: '/spider-solitaire/', label: 'Guides' }]} article jsonLd={[faqLd]}>
+  <h2>The goal</h2>
+  <p>Sort all 104 cards into eight runs, each going from King down to Ace in a single suit. Every finished run leaves the table. When the last one goes, you have won.</p>
+
+  <h2>The layout</h2>
+  <p>Spider solitaire is played with two decks. The game deals 54 cards into ten columns: the first four columns get six cards and the other six get five. Only the bottom card of each column is face up. The other 50 cards wait in the stock, ready to be dealt ten at a time.</p>
+  <ul>
+    <li><b>The tableau</b> is the ten columns, where you play.</li>
+    <li><b>The stock</b> holds the cards still to be dealt, five rows of ten.</li>
+    <li><b>The foundation</b> is where finished runs go. You never build there yourself; a run moves there by itself once it is complete.</li>
+  </ul>
+
+  <h2>Moving cards</h2>
+  <p>You may place a card on any card exactly one rank higher, whatever its suit. A 7 of hearts can go on an 8 of spades. Kings are highest and can only move into an empty column. Nothing can be placed on an Ace.</p>
+  <p>You can also move several cards together, but only when they form a run of one suit in order, such as 9, 8, 7 of spades. A mixed run like 9 of spades, 8 of hearts can only be taken apart one card at a time. You don't have to move the whole run: you can take just its lower part.</p>
+  <p>When you move the last face-up card off a face-down card, that card turns over. Any card or run can go into an empty column.</p>
+
+  <h2>Dealing a new row</h2>
+  <p>When you run out of useful moves, deal from the stock. One card lands face up on the bottom of every column, so ten at once. In the traditional rules you can't deal while a column is empty, so fill it first. After the fifth deal the stock is empty and you play out what is on the table.</p>
+
+  <h2>Winning and losing</h2>
+  <p>You win when all eight runs are complete. If the stock is empty and no move is left, the game is lost. In Y.A.S.S. you can undo as far back as you like, so a lost game is often just a few moves from a winning one.</p>
+
+  <h2>Playing Y.A.S.S. in your browser</h2>
+  <ul>
+    <li>Drag a card or a run onto its new spot, or click a card and it moves to the best place it can go.</li>
+    <li><code>D</code> or <code>Space</code> deals a new row. <code>U</code>, <code>Ctrl+Z</code> or <code>Cmd+Z</code> undoes. <code>H</code> shows a hint. <code>N</code> starts a new game. <code>Esc</code> closes a dialog or goes back.</li>
+  </ul>
+
+  <h2>Questions</h2>
+  {faq.map(([q, a]) => <><h3>{q}</h3><p>{a}</p></>)}
+  <p>Ready for more? Read the <a href="/spider-solitaire/strategy/">strategy tips</a>, or choose your difficulty in <a href="/spider-solitaire/suits/">1, 2 or 4 suits</a>.</p>
+</Article>

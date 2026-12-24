@@ -1,0 +1,25 @@
+---
+import Article from '../../../layouts/Article.astro';
+---
+<Article title="1, 2 or 4 suits? Choosing your spider solitaire difficulty" description="What changes between 1-suit, 2-suit and 4-suit spider solitaire, how hard each is, and which one to start with." lead="Same rules, very different games. Here is how the three levels compare." crumbs={[{ href: '/spider-solitaire/', label: 'Guides' }]} article>
+  <p>Spider solitaire always uses 104 cards. The suit count changes what those cards are, and so how often a run can move as one piece.</p>
+  <table>
+    <thead><tr><th>Level</th><th>The cards</th><th>What it feels like</th></tr></thead>
+    <tbody>
+      <tr><td><b>1 suit</b></td><td>Eight sets of spades</td><td>Relaxed. Every run is in suit, so most deals can be won with steady play. The best place to learn.</td></tr>
+      <tr><td><b>2 suits</b></td><td>Four sets each of spades and hearts</td><td>The classic step up. Mixed runs appear and empty columns start to matter.</td></tr>
+      <tr><td><b>4 suits</b></td><td>Two sets of every suit</td><td>The expert game. Same-suit runs are rare and planning decides it. Many deals can't be won.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Why more suits is harder</h2>
+  <p>You can put any card on one rank higher, but only same-suit runs move together and only a complete same-suit run leaves the table. With more suits, more of your runs are mixed. Mixed runs have to be taken apart one card at a time, which needs free space, and free space is what spider solitaire never has enough of.</p>
+
+  <h2>Which one should you play?</h2>
+  <ul>
+    <li><b>New to spider:</b> start at 1 suit. Learn to uncover cards and use empty columns.</li>
+    <li><b>Winning most 1-suit games:</b> move to 2 suits. Read the <a href="/spider-solitaire/strategy/">strategy tips</a> first.</li>
+    <li><b>Looking for a real challenge:</b> 4 suits. Expect to lose often, and to enjoy every win.</li>
+  </ul>
+  <p>In Y.A.S.S. scores at higher suit counts are worth more, and each level has its own leaderboard and its own Deal of the Day.</p>
+</Article>

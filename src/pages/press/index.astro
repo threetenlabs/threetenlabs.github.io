@@ -1,0 +1,23 @@
+---
+import Article from '../../layouts/Article.astro';
+import { EMAIL } from '../../lib/site';
+---
+<Article title="Y.A.S.S. press kit" description="Fact sheet, description and images for Y.A.S.S. Spider Solitaire by Three Ten Labs." promo={false}>
+  <h2>Fact sheet</h2>
+  <ul>
+    <li><b>Name:</b> Y.A.S.S. (Yet Another Spider Solitaire)</li>
+    <li><b>Developer:</b> ThreeTen Labs LLC</li>
+    <li><b>Released:</b> April 12, 2024</li>
+    <li><b>Platforms:</b> iOS, Android and web browsers</li>
+    <li><b>Price:</b> Free, with ads in the phone apps and an option to remove them</li>
+    <li><b>Rating:</b> ESRB E for Everyone</li>
+    <li><b>Press contact:</b> <a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+    <li><b>Links:</b> <a href="/yass/">threetenlabs.com/yass</a> · <a href="/play/">play in the browser</a></li>
+  </ul>
+  <h2>Description</h2>
+  <p>Y.A.S.S. is spider solitaire with 1, 2 and 4 suits, a Deal of the Day that is always winnable and has its own leaderboard, unlimited undo and hints, achievements, and deal sharing so friends can compete on the same cards.</p>
+  <h2>Images</h2>
+  <p><a href="/img/yass/icon-512.png">App icon (512 px)</a> · <a href="/img/yass/board-desktop.webp">Browser screenshot</a> · <a href="/img/brand/logo.png">Three Ten Labs logo</a></p>
+  <h2>Trailer</h2>
+  <p><a href="https://www.youtube.com/watch?v=RribsZYYxfc" rel="noopener">Watch the trailer on YouTube</a></p>
+</Article>

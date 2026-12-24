@@ -1,0 +1,138 @@
+---
+import Base from '../layouts/Base.astro';
+import StoreButtons from './StoreButtons.astro';
+import { REVIEWS } from '../lib/reviews';
+import { SITE, APP_STORE_ID, appStoreUrl, playStoreUrl } from '../lib/site';
+
+interface Props {
+  /**
+   * `product`: the /yass link. Phones go straight to their store.
+   * `share`: a shared deal (/games/yass/?shareId=...). Phones go to their store,
+   * and a computer opens the shared deal in the browser game.
+   */
+  mode: 'product' | 'share';
+}
+const { mode } = Astro.props;
+const campaign = mode === 'product' ? 'yass-link' : 'threetenlabs';
+
+const app = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Y.A.S.S. Spider Solitaire',
+  alternateName: 'Yet Another Spider Solitaire',
+  applicationCategory: 'GameApplication',
+  genre: 'Card game',
+  operatingSystem: 'iOS, Android, Web browser',
+  url: SITE + '/yass/',
+  image: SITE + '/img/yass/icon-512.png',
+  screenshot: SITE + '/img/yass/board-desktop.webp',
+  description: 'Free spider solitaire with 1, 2 and 4 suits, a Deal of the Day, unlimited undo and hints, leaderboards and achievements.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  publisher: { '@type': 'Organization', name: 'Three Ten Labs', url: SITE + '/' },
+  sameAs: [`https://apps.apple.com/app/id${APP_STORE_ID}`, 'https://play.google.com/store/apps/details?id=com.threetenlabs.spidersolitaire'],
+};
+const features = [
+  ['Deal of the Day', 'One winnable deal for everyone, each day, at 1, 2 and 4 suits, with its own leaderboard.'],
+  ['Slide-back undo', 'Undo as often as you like. On your phone, hold Undo and slide back to exactly the move you want.'],
+  ['Hints when stuck', 'Tap the bulb for a good move. Tap a card and it finds the best place by itself.'],
+  ['Made for your screen', 'On a computer, cards size to your window and keyboard shortcuts are one key away.'],
+  ['Challenge a friend', 'Share any deal and see who scores higher on exactly the same cards.'],
+  ['Readable cards', 'Four-colour decks, large card corners and Reduce Motion.'],
+];
+---
+<Base
+  title="Y.A.S.S. Spider Solitaire: play free in your browser"
+  description="Play Y.A.S.S. Spider Solitaire free in your browser, or get it on iPhone and Android. 1, 2 and 4 suits, a Deal of the Day, unlimited undo and leaderboards."
+  canonical="/yass/"
+  ogImage="/img/yass/og.png"
+  jsonLd={[app]}
+>
+  <Fragment slot="head">
+    <meta name="apple-itunes-app" content={`app-id=${APP_STORE_ID}`} />
+    <script is:inline define:vars={{ mode, campaign, iosBase: appStoreUrl('__C__'), androidBase: playStoreUrl('__C__', '__M__') }}>
+      (function () {
+        var params = new URLSearchParams(location.search);
+        var shareId = params.get('shareId');
+        var isShare = mode === 'share' && !!shareId;
+        var promoter = params.get('x') || (isShare ? 'share' : campaign);
+        var medium = params.has('x') ? 'influencer' : isShare ? 'share' : 'website';
+        var ua = navigator.userAgent.toLowerCase();
+        var platform = ua.indexOf('android') > -1 ? 'android'
+          : /iphone|ipod|ipad/.test(ua) || (ua.indexOf('macintosh') > -1 && navigator.maxTouchPoints > 1) ? 'ios' : null;
+        var target = null;
+        if (platform === 'ios') target = iosBase.replace('__C__', encodeURIComponent(promoter));
+        else if (platform === 'android') target = androidBase.replace('__C__', encodeURIComponent(promoter)).replace('__M__', medium);
+        else if (isShare) target = '/play/?shareId=' + encodeURIComponent(shareId);
+        if (target) setTimeout(function () { location.replace(target); }, platform ? 250 : 0);
+      })();
+    </script>
+  </Fragment>
+
+  <section class="hero">
+    <div class="wrap split">
+      <div>
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:22px">
+          <img src="/img/yass/icon-256.webp" alt="Y.A.S.S. app icon" width="76" height="76" style="border-radius:18px;box-shadow:0 0 0 3px var(--cyan)" />
+          <span style="color:#d3dcea;line-height:1.45">★★★★★ 5.0 on the App Store<br />Free on iPhone, Android and the web</span>
+        </div>
+        <h1>Y.A.S.S. Spider Solitaire</h1>
+        <p class="lead">Yet Another Spider Solitaire: free, with 1, 2 and 4 suits, a Deal of the Day and undo with no limit. Play it here, or take it with you.</p>
+        <div class="btn-row" style="margin:28px 0 16px"><a class="btn btn-primary" href="/play/">Play free in your browser</a></div>
+        <div class="btn-row"><StoreButtons campaign={campaign} /></div>
+      </div>
+      <img class="shot" src="/img/yass/board-desktop.webp" alt="Y.A.S.S. spider solitaire in a browser window" width="1600" height="900" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>Why players stay</h2>
+      <div class="grid" style="margin-top:28px">
+        {features.map(([h, p]) => <div class="feature"><h3>{h}</h3><p>{p}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  {REVIEWS.length > 0 && (
+    <section class="section" style="padding-top:0">
+      <div class="wrap">
+        <h2>What players say</h2>
+        <div class="grid" style="margin-top:24px">
+          {REVIEWS.map((r) => (
+            <figure class="quote"><div class="stars" aria-label="5 stars">★★★★★</div><blockquote>{r.quote}</blockquote><figcaption>{r.name}, {r.store}</figcaption></figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section tint">
+    <div class="wrap split" style="align-items:flex-start">
+      <article style="flex:2 1 520px">
+        <h2>How to play spider solitaire</h2>
+        <p style="color:#34435c">Spider solitaire uses two decks, 104 cards, dealt into ten columns. Build down from King to Ace. Only a run of one suit moves as a group, and a complete King-to-Ace run of one suit leaves the table. Clear all eight runs to win. When you run out of moves, deal one new card onto every column.</p>
+        <p style="color:#34435c"><b>1 suit</b> is relaxed and most deals can be won. <b>2 suits</b> is the classic step up. <b>4 suits</b> is the expert game.</p>
+        <p><a href="/spider-solitaire/how-to-play/">The full rules, with tips</a></p>
+      </article>
+      <aside class="aside" style="background:#fff">
+        <h2>Spider solitaire guides</h2>
+        <ul>
+          <li><a href="/spider-solitaire/how-to-play/">How to play spider solitaire</a></li>
+          <li><a href="/spider-solitaire/strategy/">Strategy: tips that win more games</a></li>
+          <li><a href="/spider-solitaire/suits/">1, 2 or 4 suits?</a></li>
+          <li><a href="/spider-solitaire/winnable/">Is every deal winnable?</a></li>
+          <li><a href="/yass/scoring/">How scoring works in Y.A.S.S.</a></li>
+          <li><a href="/games/yass/faq/">Y.A.S.S. FAQ</a></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" style="text-align:center">
+    <div class="wrap">
+      <h2>Today's deal is waiting.</h2>
+      <p class="lead" style="margin:0 auto 28px">No download and no account needed. Sign in with Google and your scores reach the same leaderboards as the app.</p>
+      <a class="btn btn-dark" href="/play/">Play free in your browser</a>
+    </div>
+  </section>
+</Base>
