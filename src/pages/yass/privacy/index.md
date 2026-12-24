@@ -4,7 +4,7 @@ title: Y.A.S.S. Privacy Policy
 description: Privacy Policy for Y.A.S.S. (Yet Another Spider Solitaire) by ThreeTen Labs LLC.
 ---
 
-_Last updated: September 23, 2026_
+_Last updated: December 24, 2026_
 
 <div class="note">
 
@@ -15,6 +15,7 @@ _Last updated: September 23, 2026_
 - Your display name, avatar and scores appear on the public leaderboards.
 - The game is free because it shows ads, served by Google AdMob. On iPhone, ads are personalised only if you allow tracking when asked.
 - We use Google Firebase to run the game, measure how it is used, and find crashes. We do not sell your personal information.
+- You can also play in your web browser at [threetenlabs.com/play](https://www.threetenlabs.com/play/). The browser version shows no ads and uses cookies for analytics; see [Playing in a Web Browser](#playing-in-a-web-browser).
 - You can delete your account from inside the app, or email us at [hello@threetenlabs.com](mailto:hello@threetenlabs.com) to have your data removed.
 
 
@@ -36,10 +37,10 @@ For the purposes of this Privacy Policy:
 
 - **Account** means a unique account created for you to access our Service or parts of our Service. This includes a guest account created automatically when you first open the Application.
 - **Affiliate** means an entity that controls, is controlled by or is under common control with a party, where "control" means ownership of 50% or more of the shares, equity interest or other securities entitled to vote for election of directors or other managing authority.
-- **Application** refers to Y.A.S.S. (Yet Another Spider Solitaire), the software program provided by the Company for iOS and Android.
+- **Application** refers to Y.A.S.S. (Yet Another Spider Solitaire), the software program provided by the Company for iOS and Android, and its version that runs in a web browser at www.threetenlabs.com/play.
 - **Company** (referred to as either "the Company", "We", "Us" or "Our" in this Policy) refers to ThreeTen Labs LLC, 4536 Meadowview Drive, Lima, OH 45805.
 - **Country** refers to: Ohio, United States.
-- **Device** means any device that can access the Service, such as a cellphone or a digital tablet.
+- **Device** means any device that can access the Service, such as a cellphone, a digital tablet or a computer.
 - **Personal Data** is any information that relates to an identified or identifiable individual.
 - **Service** refers to the Application.
 - **Service Provider** means any natural or legal person who processes the data on behalf of the Company. It refers to third-party companies employed by the Company to facilitate the Service, to provide the Service on behalf of the Company, to perform services related to the Service, or to assist the Company in analyzing how the Service is used.
@@ -123,6 +124,19 @@ We do not sell your Personal Data. We may share your personal information in the
 - **For business transfers**: we may share or transfer your personal information in connection with, or during negotiations of, any merger, sale of Company assets, financing, or acquisition of all or a portion of our business to another company.
 - **With Affiliates**: in which case we will require those Affiliates to honor this Privacy Policy.
 - **With your consent**: we may disclose your personal information for any other purpose with your consent.
+
+## Playing in a Web Browser
+
+The web version of the Application at [www.threetenlabs.com/play](https://www.threetenlabs.com/play/) works like the app, with these differences:
+
+- You play as a guest. You can sign in with Google, through a Google window that opens in your browser; Sign in with Apple is not offered.
+- Your game in progress and your settings are saved in your browser's local storage instead of on your Device. Clearing your browser's site data removes them, along with a guest account that was not signed in.
+- It shows no ads and offers no purchases, so no advertising or purchase data is collected.
+- It does not send crash reports.
+- Firebase Analytics measures how the web version is used, as described under Usage Data. In a browser it uses cookies and similar storage (such as the `_ga` cookie) to recognise a returning visitor. If you arrive from a link that carries campaign details (such as `utm_source`), we record them to learn which links bring players.
+- The rest of www.threetenlabs.com uses Google Tag Manager and Google Analytics, which also use cookies, to count visits and see which pages are read.
+
+You can block or delete cookies in your browser's settings.
 
 ## Advertising and Tracking
 
