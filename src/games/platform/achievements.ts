@@ -9,7 +9,19 @@ export interface AchievementDef {
   category: AchievementCategory;
   criteria: string;
   flavor: string;
-  motif: 'target' | 'star' | 'triple' | 'flame' | 'grid' | 'bolt' | 'shield' | 'crown' | 'compass' | 'tally';
+  motif:
+    | 'target'
+    | 'star'
+    | 'triple'
+    | 'flame'
+    | 'grid'
+    | 'bolt'
+    | 'shield'
+    | 'crown'
+    | 'compass'
+    | 'tally'
+    | 'dragon'
+    | 'lotus';
   cartouche?: string;
 }
 
@@ -21,6 +33,7 @@ export interface DailyCompletionEvent {
   optimal: number;
   elapsedSec: number;
   resets: number;
+  undos?: number;
   isTripleSweep: boolean;
 }
 
@@ -105,6 +118,65 @@ export const ACHIEVEMENTS: ReadonlyArray<AchievementDef> = [
     motif: 'triple',
     cartouche: '3/3',
   },
+  // Y.A.D.S. specific
+  {
+    id: 'yads_first_seal',
+    scope: 'yads',
+    name: 'First Seal',
+    category: 'milestone',
+    criteria: 'Complete your first Y.A.D.S. Daily deal.',
+    flavor: 'The dragons bow to a steady hand.',
+    motif: 'lotus',
+    cartouche: 'I',
+  },
+  {
+    id: 'yads_under_par',
+    scope: 'yads',
+    name: 'Master of the Table',
+    category: 'skill',
+    criteria: 'Clear any Y.A.D.S. Daily deal at or under par moves.',
+    flavor: 'Every tile placed with intent.',
+    motif: 'star',
+  },
+  {
+    id: 'yads_clean_table',
+    scope: 'yads',
+    name: 'No Takebacks',
+    category: 'skill',
+    criteria: 'Win a Y.A.D.S. Daily with zero undos and zero restarts.',
+    flavor: 'Read the whole tableau before drawing.',
+    motif: 'compass',
+  },
+  {
+    id: 'yads_speed_clear',
+    scope: 'yads',
+    name: 'Swift Jade',
+    category: 'playful',
+    criteria: 'Win a Medium or Hard Y.A.D.S. Daily in under 2 minutes.',
+    flavor: 'Tiles clicking like rain on stone.',
+    motif: 'bolt',
+    cartouche: '2M',
+  },
+  {
+    id: 'yads_dragon_tamer',
+    scope: 'yads',
+    name: 'Dragon Tamer',
+    category: 'difficulty',
+    criteria: 'Complete a Hard (3-Dragon) Y.A.D.S. Daily deal.',
+    flavor: 'All three imperial seals locked away.',
+    motif: 'dragon',
+    cartouche: '3🐉',
+  },
+  {
+    id: 'yads_triple_sweep',
+    scope: 'yads',
+    name: 'Imperial Sweep',
+    category: 'daily',
+    criteria: 'Complete Easy, Medium, and Hard Y.A.D.S. Dailies on the same day.',
+    flavor: 'Cleared every table before midnight Eastern.',
+    motif: 'crown',
+    cartouche: '3/3',
+  },
   // Cross-game Three Ten Studio achievements
   {
     id: 'studio_streak_3',
@@ -152,6 +224,10 @@ export const ACHIEVEMENT_BY_ID: Record<string, AchievementDef> = Object.fromEntr
   ACHIEVEMENTS.map((a) => [a.id, a])
 );
 
+export function getAchievementsForGame(gameId: 'yarp' | 'yads' | 'yapp'): AchievementDef[] {
+  return ACHIEVEMENTS.filter((a) => a.scope === gameId || a.scope === 'studio');
+}
+
 const MOTIF_PATHS: Record<AchievementDef['motif'], string> = {
   target: `<circle cx="100" cy="96" r="32" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="100" cy="96" r="16" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="100" cy="96" r="6" fill="currentColor"/><path d="M100 52V66M100 126V140M56 96H70M130 96H144" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>`,
   star: `<path d="M100 54L112 82L142 85L119 105L126 135L100 119L74 135L81 105L58 85L88 82Z" fill="currentColor"/>`,
@@ -163,6 +239,8 @@ const MOTIF_PATHS: Record<AchievementDef['motif'], string> = {
   crown: `<path d="M62 124L70 76L92 98L100 64L108 98L130 76L138 124H62Z" fill="currentColor"/><rect x="62" y="129" width="76" height="8" rx="3" fill="currentColor"/>`,
   compass: `<circle cx="100" cy="96" r="34" fill="none" stroke="currentColor" stroke-width="5"/><polygon points="100,64 111,96 100,104 89,96" fill="currentColor"/><polygon points="100,128 111,96 100,88 89,96" fill="none" stroke="currentColor" stroke-width="3.5"/>`,
   tally: `<path d="M72 64V128M90 64V128M108 64V128M126 64V128M62 114L138 78" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>`,
+  dragon: `<path d="M100 52C118 52 132 66 132 84C132 96 123 105 112 108C124 114 130 124 126 136C116 130 107 127 100 127C93 127 84 130 74 136C70 124 76 114 88 108C77 105 68 96 68 84C68 66 82 52 100 52Z" fill="none" stroke="currentColor" stroke-width="5.5"/><circle cx="88" cy="82" r="5" fill="currentColor"/><circle cx="112" cy="82" r="5" fill="currentColor"/><path d="M84 100Q100 110 116 100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>`,
+  lotus: `<path d="M100 54C112 72 116 90 100 114C84 90 88 72 100 54Z" fill="currentColor"/><path d="M100 114C116 96 132 88 142 94C132 112 118 122 100 122C82 122 68 112 58 94C68 88 84 96 100 114Z" fill="none" stroke="currentColor" stroke-width="5"/><path d="M74 130H126" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>`,
 };
 
 /**
@@ -274,6 +352,15 @@ export class StudioProfileStore {
         candidates.push('yarp_hard_optimal');
       }
       if (event.isTripleSweep) candidates.push('yarp_triple_sweep');
+    } else if (event.gameId === 'yads') {
+      candidates.push('yads_first_seal');
+      if (event.moves <= event.optimal) candidates.push('yads_under_par');
+      if (event.resets === 0 && (event.undos ?? 0) === 0) candidates.push('yads_clean_table');
+      if ((event.tier === 'medium' || event.tier === 'hard') && event.elapsedSec < 120) {
+        candidates.push('yads_speed_clear');
+      }
+      if (event.tier === 'hard') candidates.push('yads_dragon_tamer');
+      if (event.isTripleSweep) candidates.push('yads_triple_sweep');
     }
 
     if (state.currentStreak >= 3) candidates.push('studio_streak_3');

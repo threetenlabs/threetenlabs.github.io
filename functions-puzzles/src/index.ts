@@ -6,6 +6,13 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { getEasternDateKey, getPreviousDateKey } from '../../src/games/platform/dailyClock.ts';
 import type { DifficultyTier } from '../../src/games/platform/dailyStore.ts';
 import {
+  calculateYadsScore,
+  generateYadsDeal,
+  getYadsDailySeed,
+  verifyYadsSolution,
+} from '../../src/games/yads/engine.ts';
+import type { YadsAction } from '../../src/games/yads/types.ts';
+import {
   calculateYarpScore,
   generateBoard,
   getDailySeed,
@@ -79,16 +86,17 @@ export const submitPuzzleScore = onCall({ enforceAppCheck: false }, async (reque
     throw new HttpsError('permission-denied', 'Sign in with Apple or Google to post Daily scores.');
   }
 
-  const { gameId, dateKey, tier, movesLog, elapsedSec, resets } = (request.data ?? {}) as {
+  const { gameId, dateKey, tier, movesLog, elapsedSec, undos, resets } = (request.data ?? {}) as {
     gameId?: string;
     dateKey?: string;
     tier?: string;
-    movesLog?: Array<{ puck: number; dir: DirIndex }>;
+    movesLog?: unknown[];
     elapsedSec?: number;
+    undos?: number;
     resets?: number;
   };
 
-  if (gameId !== 'yarp') {
+  if (gameId !== 'yarp' && gameId !== 'yads') {
     throw new HttpsError('invalid-argument', `Unsupported gameId: ${String(gameId)}`);
   }
   if (typeof dateKey !== 'string' || !isAllowedDateKey(dateKey)) {
@@ -97,7 +105,8 @@ export const submitPuzzleScore = onCall({ enforceAppCheck: false }, async (reque
   if (typeof tier !== 'string' || !VALID_TIERS.has(tier)) {
     throw new HttpsError('invalid-argument', `Invalid tier: ${String(tier)}`);
   }
-  if (!Array.isArray(movesLog) || movesLog.length === 0 || movesLog.length > 250) {
+  const maxMoves = gameId === 'yads' ? 600 : 250;
+  if (!Array.isArray(movesLog) || movesLog.length === 0 || movesLog.length > maxMoves) {
     throw new HttpsError('invalid-argument', 'Invalid move log length.');
   }
 
@@ -105,37 +114,71 @@ export const submitPuzzleScore = onCall({ enforceAppCheck: false }, async (reque
     typeof elapsedSec === 'number' && Number.isFinite(elapsedSec)
       ? Math.max(1, Math.min(86400, Math.floor(elapsedSec)))
       : 1;
+  const safeUndos =
+    typeof undos === 'number' && Number.isFinite(undos)
+      ? Math.max(0, Math.min(500, Math.floor(undos)))
+      : 0;
   const safeResets =
     typeof resets === 'number' && Number.isFinite(resets)
       ? Math.max(0, Math.min(500, Math.floor(resets)))
       : 0;
 
   const typedTier = tier as DifficultyTier;
-  const board = generateBoard(getDailySeed(dateKey), typedTier);
-  const verification = verifySolution(board, movesLog);
+  let verifiedMoves = 0;
+  let optimalOrPar = 0;
+  let totalScore = 0;
 
-  if (!verification.valid || !verification.solved) {
-    logger.warn('Rejected invalid Y.A.R.P. solution', {
-      uid: auth.uid,
-      dateKey,
-      tier,
-      reason: verification.reason,
-    });
-    throw new HttpsError('invalid-argument', 'Submitted moves do not solve this board.');
+  if (gameId === 'yarp') {
+    const board = generateBoard(getDailySeed(dateKey), typedTier);
+    const verification = verifySolution(
+      board,
+      movesLog as Array<{ puck: number; dir: DirIndex }>
+    );
+    if (!verification.valid || !verification.solved) {
+      logger.warn('Rejected invalid Y.A.R.P. solution', {
+        uid: auth.uid,
+        dateKey,
+        tier,
+        reason: verification.reason,
+      });
+      throw new HttpsError('invalid-argument', 'Submitted moves do not solve this board.');
+    }
+    const optimal = board.optimalMoves.length;
+    if (verification.moveCount < optimal) {
+      throw new HttpsError('invalid-argument', 'Move count below mathematical optimum.');
+    }
+    verifiedMoves = verification.moveCount;
+    optimalOrPar = optimal;
+    totalScore = calculateYarpScore({
+      moves: verifiedMoves,
+      optimal,
+      elapsedSec: safeElapsed,
+      resets: safeResets,
+      tier: typedTier,
+    }).total;
+  } else {
+    const deal = generateYadsDeal(getYadsDailySeed(dateKey), typedTier);
+    const verification = verifyYadsSolution(deal, movesLog as YadsAction[]);
+    if (!verification.valid || !verification.won) {
+      logger.warn('Rejected invalid Y.A.D.S. solution', {
+        uid: auth.uid,
+        dateKey,
+        tier,
+        reason: verification.reason,
+      });
+      throw new HttpsError('invalid-argument', 'Submitted moves do not clear this deal.');
+    }
+    verifiedMoves = verification.moveCount;
+    optimalOrPar = deal.parMoves;
+    totalScore = calculateYadsScore({
+      moves: verifiedMoves,
+      parMoves: deal.parMoves,
+      elapsedSec: safeElapsed,
+      undos: safeUndos,
+      resets: safeResets,
+      tier: typedTier,
+    }).total;
   }
-
-  const optimal = board.optimalMoves.length;
-  if (verification.moveCount < optimal) {
-    throw new HttpsError('invalid-argument', 'Move count below mathematical optimum.');
-  }
-
-  const scoreBreakdown = calculateYarpScore({
-    moves: verification.moveCount,
-    optimal,
-    elapsedSec: safeElapsed,
-    resets: safeResets,
-    tier: typedTier,
-  });
 
   // Read player's shared Y.A.S.S. profile from users/{uid}
   const userSnap = await db.collection('users').doc(auth.uid).get();
@@ -148,23 +191,23 @@ export const submitPuzzleScore = onCall({ enforceAppCheck: false }, async (reque
   const creators = await getCreatorUids();
   const isCreator = creators.has(auth.uid);
 
-  const boardId = `yarp_${dateKey}_${typedTier}`;
+  const boardId = `${gameId}_${dateKey}_${typedTier}`;
   const boardRef = db.collection('puzzleLeaderboards').doc(boardId);
   const scoreRef = boardRef.collection('scores').doc(auth.uid);
   const userDailyRef = db
     .collection('users')
     .doc(auth.uid)
     .collection('puzzleDaily')
-    .doc(`yarp_${dateKey}`);
+    .doc(`${gameId}_${dateKey}`);
 
   const submittedAt = new Date().toISOString();
   const row: StoredBoardRow = {
     uid: auth.uid,
     displayName,
     avatar,
-    score: scoreBreakdown.total,
-    moves: verification.moveCount,
-    optimal,
+    score: totalScore,
+    moves: verifiedMoves,
+    optimal: optimalOrPar,
     elapsedSec: safeElapsed,
     resets: safeResets,
     isCreator,
@@ -193,10 +236,10 @@ export const submitPuzzleScore = onCall({ enforceAppCheck: false }, async (reque
     tx.set(
       boardRef,
       {
-        gameId: 'yarp',
+        gameId,
         dateKey,
         tier: typedTier,
-        optimal,
+        optimal: optimalOrPar,
         top: top50,
         updatedAt: FieldValue.serverTimestamp(),
       },
@@ -207,7 +250,7 @@ export const submitPuzzleScore = onCall({ enforceAppCheck: false }, async (reque
       userDailyRef,
       {
         dateKey,
-        gameId: 'yarp',
+        gameId,
         [typedTier]: {
           dateKey,
           tier: typedTier,

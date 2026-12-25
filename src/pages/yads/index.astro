@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../games/yads/yads.css';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'VideoGame',
+    name: 'Y.A.D.S. — Yet Another Dragon Solitaire',
+    genre: ['Card Game', 'Solitaire', 'Puzzle'],
+    playMode: 'SinglePlayer',
+    applicationCategory: 'Game',
+    operatingSystem: 'Web Browser',
+    url: 'https://www.threetenlabs.com/yads/',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Three Ten Labs',
+      url: 'https://www.threetenlabs.com/',
+    },
+  },
+];
+---
+<Base
+  title="Y.A.D.S. — Yet Another Dragon Solitaire"
+  description="Play Y.A.D.S., a free daily dragon solitaire card puzzle from Three Ten Labs. Guaranteed-winnable Easy, Medium, and Hard daily deals plus unlimited Free Play."
+  canonical="/yads/"
+  jsonLd={jsonLd}
+>
+  <section class="yads-page lab-grid" data-game="yads">
+    <div class="wrap">
+      <div id="yads-root"></div>
+    </div>
+  </section>
+
+  <script>
+    import { mountYadsApp } from '../../games/yads/ui.ts';
+    const root = document.getElementById('yads-root');
+    if (root) mountYadsApp(root);
+  </script>
+</Base>

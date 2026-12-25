@@ -11,6 +11,7 @@ import {
 import {
   doc,
   getDoc,
+  getDocFromServer,
   getFirestore,
   setDoc,
 } from 'firebase/firestore';
@@ -50,6 +51,26 @@ export interface SubmitYarpPayload {
   elapsedSec: number;
   resets: number;
 }
+
+export type YadsActionWire =
+  | { t: 'c2c'; from: number; idx: number; to: number }
+  | { t: 'c2f'; from: number; slot: number }
+  | { t: 'c2d'; from: number }
+  | { t: 'f2c'; slot: number; to: number }
+  | { t: 'f2d'; slot: number }
+  | { t: 'lock'; dragon: 'red' | 'green' | 'white' };
+
+export interface SubmitYadsPayload {
+  gameId: 'yads';
+  dateKey: string;
+  tier: DifficultyTier;
+  movesLog: YadsActionWire[];
+  elapsedSec: number;
+  undos: number;
+  resets: number;
+}
+
+export type SubmitPuzzlePayload = SubmitYarpPayload | SubmitYadsPayload;
 
 export interface SubmitYarpResult {
   ok: boolean;
@@ -98,7 +119,7 @@ function getFirebaseServices() {
     app,
     auth: getAuth(app),
     db: getFirestore(app),
-    functions: getFunctions(app),
+    functions: getFunctions(app, 'us-central1'),
   };
 }
 
@@ -333,11 +354,15 @@ export async function fetchLiveDailyLeaderboard(params: {
   dateKey: string;
   tier: DifficultyTier;
   currentUid: string | null;
+  forceServer?: boolean;
 }): Promise<PuzzleLeaderboardResponse> {
   const { db } = getFirebaseServices();
   try {
     const boardId = `${params.gameId}_${params.dateKey}_${params.tier}`;
-    const snap = await getDoc(doc(db, 'puzzleLeaderboards', boardId));
+    const ref = doc(db, 'puzzleLeaderboards', boardId);
+    const snap = params.forceServer
+      ? await getDocFromServer(ref).catch(() => getDoc(ref))
+      : await getDoc(ref);
     if (!snap.exists()) {
       return { entries: [], live: true };
     }
@@ -369,11 +394,11 @@ export async function fetchLiveDailyLeaderboard(params: {
  * and atomically writes the 1-shot official Daily leaderboard entry.
  */
 export async function submitDailyPuzzleScore(
-  payload: SubmitYarpPayload
+  payload: SubmitPuzzlePayload
 ): Promise<SubmitYarpResult> {
   const { functions } = getFirebaseServices();
   try {
-    const fn = httpsCallable<SubmitYarpPayload, SubmitYarpResult>(functions, 'submitPuzzleScore');
+    const fn = httpsCallable<SubmitPuzzlePayload, SubmitYarpResult>(functions, 'submitPuzzleScore');
     const res = await fn(payload);
     return res.data;
   } catch (err) {
