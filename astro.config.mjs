@@ -6,7 +6,7 @@ import sitemap from '@astrojs/sitemap';
 const notInSitemap = [
   '/company/', '/games/yass/', '/game/solitaire/share/', '/games/yass/overview/',
   '/games/yass/play/', '/games/yass/layout/', '/games/yass/cards/', '/games/yass/score/',
-  '/games/yass/presskit/', '/404/',
+  '/games/yass/presskit/', '/yarp/', '/yads/', '/yapp/', '/404/',
 ];
 
 export default defineConfig({

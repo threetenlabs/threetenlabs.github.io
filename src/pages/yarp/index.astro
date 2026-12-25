@@ -1,51 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
-import '../../games/yarp/yarp.css';
-
-const jsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'VideoGame',
-    name: 'Y.A.R.P. — Yet Another Ricochet Puzzle',
-    genre: ['Puzzle', 'Strategy'],
-    playMode: 'SinglePlayer',
-    applicationCategory: 'Game',
-    operatingSystem: 'Web Browser',
-    url: 'https://www.threetenlabs.com/yarp/',
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'Three Ten Labs',
-      url: 'https://www.threetenlabs.com/',
-    },
-  },
-];
 ---
 <Base
-  title="Y.A.R.P. — Yet Another Ricochet Puzzle"
-  description="Play Y.A.R.P., a free daily ricochet sliding puzzle from Three Ten Labs. Easy, Medium, and Hard daily boards with exact optimal move par and unlimited Free Play."
-  canonical="/yarp/"
-  ogImage="/img/yarp/board-desktop.webp"
-  favicon="/img/yarp/icon.svg"
-  appleTouchIcon="/img/yarp/apple-touch-icon.png"
-  manifest="/yarp/manifest.webmanifest"
-  appTitle="Y.A.R.P."
-  themeColor="#0d1829"
-  jsonLd={jsonLd}
->
-  <section class="yarp-page lab-grid" data-game="yarp">
-    <div class="wrap">
-      <div id="yarp-root"></div>
-    </div>
-  </section>
-
-  <script>
-    import { mountYarpApp } from '../../games/yarp/ui.ts';
-    const root = document.getElementById('yarp-root');
-    if (root) mountYarpApp(root);
-  </script>
-</Base>
+  title="Y.A.R.P. has moved to yetanother.games"
+  description="Play Y.A.R.P. (Yet Another Ricochet Puzzle) at yetanother.games/yarp/."
+  redirectTo="https://yetanother.games/yarp/"
+/>
