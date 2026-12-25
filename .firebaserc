@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "spidersolitare-a75be",
+    "nonprod": "spidersolitare-a75be",
+    "prod": "yass-solitaire-prod"
+  }
+}

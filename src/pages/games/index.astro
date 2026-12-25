@@ -33,13 +33,25 @@ import { EMAIL } from '../../lib/site';
         campaign="website"
       />
 
-      <div class="panel panel-lab" style="flex-direction:row;flex-wrap:wrap;align-items:center">
-        <div>
-          <span class="tag"><span class="status-dot" aria-hidden="true"></span>02 / In progress</span>
-          <h2 style="font-size:1.35rem;margin:8px 0 4px">Next up in the lab</h2>
-          <p>We are prototyping our second game now. Have an idea for a classic game that deserves better craft? Tell us.</p>
+      <div class="panel panel-lab" style="flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
+        <div style="display:flex;align-items:center;gap:16px;flex:1;min-width:260px">
+          <img src="/img/yarp/icon.svg" alt="Y.A.R.P. icon" width="64" height="64" style="border-radius:14px;flex:none" />
+          <div>
+            <span class="tag"><span class="status-dot" aria-hidden="true"></span>02 / New · Web</span>
+            <h2 style="font-size:1.35rem;margin:6px 0 4px">Y.A.R.P. — Yet Another Ricochet Puzzle</h2>
+            <p style="margin:0">Daily Easy, Medium, and Hard ricochet sliding puzzles with exact optimal move par, Watch Optimal replay, and unlimited Free Play.</p>
+          </div>
         </div>
-        <a class="btn btn-outline" href={`mailto:${EMAIL}`}>Email the studio</a>
+        <a class="btn btn-primary" href="/yarp/">Play Y.A.R.P. →</a>
+      </div>
+
+      <div class="panel" style="flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
+        <div>
+          <span class="tag"><span class="status-dot" aria-hidden="true"></span>03–04 / Next in the lab</span>
+          <h2 style="font-size:1.25rem;margin:6px 0 4px">Y.A.D.S. &amp; Y.A.P.P.</h2>
+          <p style="margin:0">Yet Another Dragon Solitaire and Yet Another Path Puzzle are next up on the shared daily puzzle engine.</p>
+        </div>
+        <a class="btn btn-outline" href={`mailto:${EMAIL}`}>Send feedback</a>
       </div>
     </div>
   </section>

@@ -4,11 +4,13 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/check-build.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "build": "npm test && astro build && node scripts/check-build.mjs",
     "preview": "astro preview"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.6.0",
     "astro": "^5.16.0",
-    "@astrojs/sitemap": "^3.6.0"
+    "firebase": "^13.5.1"
   }
 }

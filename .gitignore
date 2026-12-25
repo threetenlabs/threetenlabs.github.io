@@ -1,5 +1,7 @@
 /node_modules
 /dist
 /.astro
+/functions-puzzles/node_modules
+/functions-puzzles/lib
 .DS_Store
 *.log

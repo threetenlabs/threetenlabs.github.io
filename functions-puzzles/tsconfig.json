@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "target": "ES2022",
+    "outDir": "lib",
+    "rootDir": "..",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": false,
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "../src/games/yarp/engine.ts",
+    "../src/games/yarp/types.ts",
+    "../src/games/platform/rng.ts",
+    "../src/games/platform/dailyClock.ts",
+    "../src/games/platform/dailyStore.ts"
+  ]
+}

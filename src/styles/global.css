@@ -61,6 +61,22 @@
   --game-tint-ink: #0f4b38;
 }
 
+/* Per-game cartridge palette: Y.A.R.P. (midnight blueprint cobalt + surgical cyan) */
+[data-game='yarp'] {
+  --game-bg: #0f1c30;
+  --game-bg-deep: #08111f;
+  --game-surface: rgba(255, 255, 255, 0.06);
+  --game-border: rgba(56, 189, 248, 0.22);
+  --game-accent: #38bdf8;
+  --game-accent-hover: #7dd3fc;
+  --game-ink-on-accent: #061420;
+  --game-text: #f1f5f9;
+  --game-muted: #94a3b8;
+  --game-tint-bg: #edf5fa;
+  --game-tint-border: rgba(15, 28, 48, 0.14);
+  --game-tint-ink: #0c4a6e;
+}
+
 *,
 *::before,
 *::after {
