@@ -1,4 +1,4 @@
 {
-  "release": "play-20261225b",
+  "release": "play-20261225c",
   "_comment": "The GitHub release of this repo whose play.zip is served at /play/. Set it to the release tag (for example play-3.20.0+217) when a new web build is attached. The deploy refuses to run while it is null."
 }
