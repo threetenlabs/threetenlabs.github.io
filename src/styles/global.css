@@ -109,6 +109,38 @@
   --game-tint-ink: #1e3a8a;
 }
 
+/* Studio project showcase: Yet Another Games (Midnight Slate + Warm Amber) */
+[data-game='yetanother'] {
+  --game-bg: #101b33;
+  --game-bg-deep: #091021;
+  --game-surface: rgba(255, 255, 255, 0.07);
+  --game-border: rgba(245, 158, 11, 0.32);
+  --game-accent: #f59e0b;
+  --game-accent-hover: #fbbf24;
+  --game-ink-on-accent: #140e02;
+  --game-text: #f8fafc;
+  --game-muted: #a6b4cc;
+  --game-tint-bg: #eef2ff;
+  --game-tint-border: rgba(16, 27, 51, 0.16);
+  --game-tint-ink: #101b33;
+}
+
+/* Studio project showcase: Bedlam Games (Obsidian + Arcade Flame Orange) */
+[data-game='bedlam'] {
+  --game-bg: #16141d;
+  --game-bg-deep: #0e0e14;
+  --game-surface: rgba(255, 255, 255, 0.06);
+  --game-border: rgba(255, 77, 26, 0.38);
+  --game-accent: #ff4d1a;
+  --game-accent-hover: #ff6738;
+  --game-ink-on-accent: #ffffff;
+  --game-text: #f9f9fb;
+  --game-muted: #b8b5c8;
+  --game-tint-bg: #fff3ef;
+  --game-tint-border: rgba(255, 77, 26, 0.22);
+  --game-tint-ink: #c7350b;
+}
+
 *,
 *::before,
 *::after {
