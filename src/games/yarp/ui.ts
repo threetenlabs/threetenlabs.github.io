@@ -25,6 +25,12 @@ import {
   updateYassProfile,
   type ThreeTenProfile,
 } from '../platform/firebase.ts';
+import {
+  CHEVRON_DOWN_SVG,
+  renderGameSwitcherMenu,
+  renderSoundIconSvg,
+} from '../platform/gameChrome.ts';
+import { renderHeaderAuth } from '../platform/headerAuth.ts';
 import type { LeaderboardEntry } from '../platform/leaderboard.ts';
 import {
   avatarUrlForUid,
@@ -36,6 +42,7 @@ import {
   validateHandle,
   type GravatarStyle,
 } from '../platform/profile.ts';
+import { renderTutorialModal } from '../platform/tutorial.ts';
 import { YarpController } from './controller.ts';
 import {
   BOARD_SIZE,
@@ -82,7 +89,9 @@ export function mountYarpApp(root: HTMLElement): void {
   let liveEntries: LeaderboardEntry[] = [];
   let lbLoading = true;
   let lbLive = false;
+  let lbReqSeq = 0;
   let submitStatus: string | null = null;
+  let victoryOverlayOpen = false;
 
   // Edit Profile Modal state
   let profileOpen = false;
@@ -108,14 +117,18 @@ export function mountYarpApp(root: HTMLElement): void {
     render();
   }
 
-  async function refreshLeaderboard() {
+  async function refreshLeaderboard(forceServer = false) {
+    const reqId = ++lbReqSeq;
     lbLoading = true;
+    render();
     const res = await fetchLiveDailyLeaderboard({
       gameId: 'yarp',
       dateKey,
       tier: ctrl.tier,
       currentUid: ctrl.signedInUser?.uid ?? null,
+      forceServer,
     });
+    if (reqId !== lbReqSeq) return;
     liveEntries = res.entries;
     lbLive = res.live;
     lbLoading = false;
@@ -182,6 +195,9 @@ export function mountYarpApp(root: HTMLElement): void {
 
   // Achievements Cabinet & Toast state
   let cabinetOpen = false;
+  let tutorialOpen = false;
+  let tutorialStep = 0;
+  let switcherOpen = false;
   let toastQueue: AchievementDef[] = [];
   let toastTimer: number | null = null;
 
@@ -483,16 +499,18 @@ export function mountYarpApp(root: HTMLElement): void {
     puzzleAudio.play('slide');
     puzzleAudio.play('bump');
     if (out.solvedNow) {
+      victoryOverlayOpen = true;
       puzzleAudio.play(out.isPerfect ? 'perfect' : 'win');
       showAchievementToasts(out.newlyEarned);
 
       if (ctrl.mode === 'daily' && ctrl.signedInUser?.uid) {
+        const solvedTier = ctrl.tier;
         submitStatus = 'Posting verified score...';
         render();
         submitDailyPuzzleScore({
           gameId: 'yarp',
           dateKey,
-          tier: ctrl.tier,
+          tier: solvedTier,
           movesLog: ctrl.moveLog.map((m) => ({ puck: m.puck, dir: m.dir })),
           elapsedSec: ctrl.lockedCompletion?.elapsedSec ?? ctrl.elapsedSec,
           resets: ctrl.resets,
@@ -501,8 +519,15 @@ export function mountYarpApp(root: HTMLElement): void {
             ? res.rank
               ? `Posted to Daily Board · Rank #${res.rank}`
               : 'Posted to Daily Board'
-            : 'Saved locally (deploy functions:puzzles to post live)';
-          await refreshLeaderboard();
+            : `Saved locally (${res.error || 'offline'})`;
+          if (ctrl.tier === solvedTier) {
+            await refreshLeaderboard(true);
+            if (res.ok && liveEntries.length === 0) {
+              window.setTimeout(() => {
+                if (ctrl.tier === solvedTier) refreshLeaderboard(true);
+              }, 400);
+            }
+          }
         });
       }
     }
@@ -542,44 +567,74 @@ export function mountYarpApp(root: HTMLElement): void {
               : null
         : null;
 
+    renderHeaderAuth({
+      user: ctrl.signedInUser
+        ? {
+            name: ctrl.signedInUser.name,
+            photoUrl: ctrl.signedInUser.photoUrl,
+            nameIsGenerated: ctrl.signedInUser.nameIsGenerated,
+          }
+        : null,
+      onSignIn: () => {
+        authError = null;
+        ctrl.openDailyTier();
+        render();
+      },
+      onOpenProfile: () => openProfileModal(),
+      onSignOut: async () => {
+        await signOutWeb();
+      },
+    });
+
+    const showPersonalDaily = Boolean(ctrl.signedInUser || (!authReady && ctrl.mode === 'daily'));
+    const sweepCount = showPersonalDaily ? Object.values(dayComp).filter(Boolean).length : 0;
+
     root.innerHTML = `
       <div class="yarp-head">
         <div class="yarp-head-title">
-          <img class="yarp-head-icon" src="/img/yarp/icon.svg" alt="Y.A.R.P. icon" width="46" height="46" />
-          <div>
-            <span class="tag"><span class="status-dot" aria-hidden="true"></span>02 / Daily Puzzle</span>
-            <h1>Y.A.R.P.</h1>
-            <p class="yarp-subtitle">Get the red ★ puck onto the red ★ goal. Pucks slide until they hit a wall or another puck—use the other three as bumpers.</p>
+          <div class="ttl-switcher-wrap">
+            <button type="button" class="ttl-switcher-trigger" id="btnGameSwitcher" aria-haspopup="menu" aria-expanded="${switcherOpen ? 'true' : 'false'}" title="Switch Three Ten Labs game">
+              <img class="yarp-head-icon" src="/img/yarp/icon.svg" alt="Y.A.R.P. icon" width="46" height="46" />
+              <div>
+                <span class="tag"><span class="status-dot" aria-hidden="true"></span>02 / Daily Puzzle</span>
+                <div class="ttl-switcher-title-row"><h1>Y.A.R.P.</h1>${CHEVRON_DOWN_SVG}</div>
+              </div>
+            </button>
+            ${renderGameSwitcherMenu('yarp', switcherOpen)}
           </div>
+          <p class="yarp-subtitle">Get the red ★ puck onto the red ★ goal. Pucks slide until they hit a wall or another puck—use the other three as bumpers.</p>
         </div>
         <div class="yarp-head-tools">
-          ${
-            ctrl.signedInUser
-              ? `<span class="yarp-account-pill">
-                   <button class="yarp-account-edit" id="btnOpenProfile" type="button" title="Edit leaderboard handle &amp; avatar">
-                     ${
-                       ctrl.signedInUser.photoUrl
-                         ? `<img class="yarp-account-avatar" src="${ctrl.signedInUser.photoUrl}" alt="" width="22" height="22" referrerpolicy="no-referrer" />`
-                         : ''
-                     }
-                     <span>${escapeHtml(ctrl.signedInUser.name)}</span>
-                     ${
-                       ctrl.signedInUser.nameIsGenerated
-                         ? `<span class="yarp-edit-dot" title="Click to customize your handle">Edit</span>`
-                         : `<span class="yarp-edit-icon" aria-hidden="true">✎</span>`
-                     }
-                   </button>
-                   <button class="y-btn" id="btnSignOut" style="padding:3px 8px;font-size:0.74rem;">Sign out</button>
-                 </span>`
-              : `<button class="y-btn y-btn-primary" id="btnQuickSignIn">Sign in for Daily</button>`
-          }
+          <button class="y-btn" id="btnOpenTutorial">? How to Play</button>
           ${
             ctrl.mode === 'free'
-              ? `<button class="y-btn" id="btnShareLink">Copy Link</button>
-                 <button class="y-btn" id="btnNewFree">New Board</button>`
+              ? `<button class="y-btn" id="btnNewFree">New Board</button>`
               : ''
           }
-          <button class="y-btn" id="btnMute" aria-label="Toggle sound">${puzzleAudio.isMuted() ? '🔇 Off' : '🔊 On'}</button>
+          <button class="y-btn" id="btnMute" aria-label="${puzzleAudio.isMuted() ? 'Unmute sound' : 'Mute sound'}" title="${puzzleAudio.isMuted() ? 'Sound off' : 'Sound on'}">${renderSoundIconSvg(puzzleAudio.isMuted())}</button>
+        </div>
+      </div>
+
+      <div class="ttl-mobile-switcher" aria-label="Mode and difficulty">
+        <div class="ttl-ms-top">
+          <div class="ttl-ms-modes" role="tablist">
+            <button type="button" class="ttl-ms-mode ${ctrl.mode === 'daily' ? 'active' : ''}" data-mode="daily">${ctrl.signedInUser ? '' : '🔒 '}Daily #${puzzleNumber}</button>
+            <button type="button" class="ttl-ms-mode ${ctrl.mode === 'free' ? 'active' : ''}" data-mode="free">Free Play</button>
+          </div>
+          <span class="ttl-ms-meta">${ctrl.mode === 'daily' ? `Sweep ${sweepCount}/3` : `Seed ${ctrl.board.seed}`}</span>
+        </div>
+        <div class="ttl-ms-tiers">
+          ${(['easy', 'medium', 'hard'] as DifficultyTier[])
+            .map((t) => {
+              const comp = ctrl.mode === 'daily' && showPersonalDaily ? dayComp[t] : null;
+              return `
+                <button type="button" class="ttl-ms-tier ${ctrl.tier === t ? 'active' : ''} ${comp ? 'done' : ''}" data-tier="${t}">
+                  <span>${TIER_CONFIG[t].label}</span>
+                  ${comp ? `<span>✓</span>` : ''}
+                </button>
+              `;
+            })
+            .join('')}
         </div>
       </div>
 
@@ -675,7 +730,8 @@ export function mountYarpApp(root: HTMLElement): void {
                 `
               ).join('')}
             </div>
-            <span class="yarp-hint-text">Swipe any puck · Click target dot · Keys 1–4 + Arrows</span>
+            <span class="yarp-hint-text yarp-hint-desktop">Swipe any puck · Click target dot · Keys 1–4 + Arrows</span>
+            <span class="yarp-hint-text yarp-hint-touch">Swipe any puck · Tap a dot</span>
           </div>
 
           ${
@@ -718,17 +774,54 @@ export function mountYarpApp(root: HTMLElement): void {
               </div>
             </div>
           `
-                : ''
+                : ctrl.solved && victoryOverlayOpen
+                  ? `
+            <div class="yarp-victory-overlay">
+              <div class="yarp-victory-box ${isPerfectWin ? 'perfect' : ''}">
+                <span class="tag" style="color:${isPerfectWin ? '#f6c963' : '#7dd3fc'};">
+                  ${isPerfectWin ? '★ Optimal Solution!' : `Solved (+${shownMoves - optLen} over optimal)`}
+                </span>
+                <div class="yarp-score-big">${shownScore.toLocaleString()} pts</div>
+                <div class="yarp-victory-meta">
+                  <span>Moves ${shownMoves}/${optLen}</span>
+                  <span>Time ${formatElapsed(shownSec)}</span>
+                  <span>${ctrl.resets === 0 ? 'Clean' : `${ctrl.resets} reset${ctrl.resets === 1 ? '' : 's'}`}</span>
+                </div>
+                ${
+                  submitStatus && ctrl.mode === 'daily'
+                    ? `<div class="yarp-victory-status">${escapeHtml(submitStatus)}</div>`
+                    : ''
+                }
+                <div class="yarp-victory-actions">
+                  ${
+                    nextDailyTier
+                      ? `<button class="y-btn y-btn-cyan" id="btnVictoryNextDaily">Play ${TIER_CONFIG[nextDailyTier].label} →</button>`
+                      : ctrl.mode === 'free'
+                        ? `<button class="y-btn y-btn-cyan" id="btnVictoryNextFree">New Board →</button>`
+                        : ''
+                  }
+                  <button class="y-dark-btn" id="btnVictoryCopy">Copy Result</button>
+                  ${
+                    ctrl.mode === 'free' && !isPerfectWin
+                      ? `<button class="y-dark-btn" id="btnVictoryRetry">↺ Retry Same Board</button>`
+                      : ''
+                  }
+                  <button class="y-dark-btn" id="btnDismissVictory">View Board</button>
+                </div>
+              </div>
+            </div>
+          `
+                  : ''
           }
         </section>
 
         <aside class="yarp-side">
-          <div class="yarp-card">
+          <div class="yarp-card ttl-desktop-only-switcher">
             <div class="yarp-mode-tabs" role="tablist">
-              <button class="yarp-mode-tab ${ctrl.mode === 'daily' ? 'active' : ''}" id="tabDaily" role="tab">
+              <button class="yarp-mode-tab ${ctrl.mode === 'daily' ? 'active' : ''}" data-mode="daily" role="tab">
                 ${ctrl.signedInUser ? '' : '🔒 '}Daily #${puzzleNumber}
               </button>
-              <button class="yarp-mode-tab ${ctrl.mode === 'free' ? 'active' : ''}" id="tabFree" role="tab">Free Play</button>
+              <button class="yarp-mode-tab ${ctrl.mode === 'free' ? 'active' : ''}" data-mode="free" role="tab">Free Play</button>
             </div>
 
             <div class="yarp-tier-grid">
@@ -804,6 +897,9 @@ export function mountYarpApp(root: HTMLElement): void {
               : ''
           }
 
+          ${
+            ctrl.mode === 'daily'
+              ? `
           <div class="yarp-card">
             <div class="yarp-card-head">
               <h3>Daily #${puzzleNumber} · ${TIER_CONFIG[ctrl.tier].label}</h3>
@@ -843,7 +939,20 @@ export function mountYarpApp(root: HTMLElement): void {
                           .join('')
               }
             </div>
-          </div>
+          </div>`
+              : `
+          <div class="yarp-card ttl-free-hook">
+            <div class="yarp-card-head" style="margin-bottom:2px;">
+              <h3>Free Play (Unranked)</h3>
+              <span class="tag">Seed ${ctrl.board.seed}</span>
+            </div>
+            <p>Practice unlimited boards at your own pace. Ready to post a verified score on today's global board? <strong>Daily #${puzzleNumber}</strong> has 3 fresh tiers (${sweepCount}/3 done).</p>
+            <div class="ttl-free-hook-actions">
+              <button class="y-btn y-btn-primary" data-mode="daily">Play Daily #${puzzleNumber} →</button>
+              <button class="y-btn" id="btnShareLink">Copy Challenge Link</button>
+            </div>
+          </div>`
+          }
 
           <div class="yarp-card">
             <div class="yarp-card-head">
@@ -884,6 +993,7 @@ export function mountYarpApp(root: HTMLElement): void {
       ${renderYesterdayModal()}
       ${renderAchievementsModal()}
       ${renderProfileModal()}
+      ${renderTutorialModal({ gameId: 'yarp', open: tutorialOpen, step: tutorialStep })}
       ${renderAchievementToast()}
     `;
 
@@ -933,6 +1043,12 @@ export function mountYarpApp(root: HTMLElement): void {
         puzzleAudio.play('undo');
         render();
       }
+    });
+
+    root.querySelector('#btnGameSwitcher')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      switcherOpen = !switcherOpen;
+      render();
     });
 
     root.querySelector('#btnMute')?.addEventListener('click', () => {
@@ -1056,37 +1172,77 @@ export function mountYarpApp(root: HTMLElement): void {
       render();
     });
 
-    root.querySelector('#tabDaily')?.addEventListener('click', () => {
-      if (ctrl.setMode('daily')) {
-        submitStatus = null;
-        window.history.replaceState({}, '', '/yarp/');
+    root.querySelector('#btnOpenTutorial')?.addEventListener('click', () => {
+      tutorialStep = 0;
+      tutorialOpen = true;
+      render();
+    });
+    root.querySelector('#btnCloseTutorial')?.addEventListener('click', () => {
+      tutorialOpen = false;
+      render();
+    });
+    root.querySelector('#btnTutDone')?.addEventListener('click', () => {
+      tutorialOpen = false;
+      render();
+    });
+    root.querySelector('#btnTutPrev')?.addEventListener('click', () => {
+      tutorialStep = Math.max(0, tutorialStep - 1);
+      render();
+    });
+    root.querySelector('#btnTutNext')?.addEventListener('click', () => {
+      tutorialStep = Math.min(2, tutorialStep + 1);
+      render();
+    });
+    root.querySelectorAll<HTMLElement>('[data-tut-step]').forEach((el) => {
+      el.addEventListener('click', () => {
+        tutorialStep = Number(el.dataset.tutStep);
         render();
-        refreshLeaderboard();
+      });
+    });
+    root.querySelector('#tutorialBackdrop')?.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).id === 'tutorialBackdrop') {
+        tutorialOpen = false;
+        render();
       }
     });
 
-    root.querySelector('#tabFree')?.addEventListener('click', () => {
-      if (ctrl.setMode('free')) render();
+    root.querySelectorAll<HTMLElement>('[data-mode]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const next = el.dataset.mode as 'daily' | 'free';
+        if (next === 'daily') {
+          if (ctrl.setMode('daily')) {
+            submitStatus = null;
+            victoryOverlayOpen = false;
+            window.history.replaceState({}, '', '/yarp/');
+            render();
+            refreshLeaderboard(true);
+          }
+        } else if (ctrl.setMode('free')) {
+          victoryOverlayOpen = false;
+          render();
+        }
+      });
     });
 
     root.querySelectorAll<HTMLElement>('[data-tier]').forEach((el) => {
       el.addEventListener('click', () => {
         if (ctrl.setTier(el.dataset.tier as DifficultyTier)) {
           submitStatus = null;
+          victoryOverlayOpen = false;
           render();
-          refreshLeaderboard();
+          refreshLeaderboard(true);
         }
       });
     });
 
-    root.querySelector('#btnNewFree')?.addEventListener('click', () => {
+    const handleNewFree = () => {
+      victoryOverlayOpen = false;
       ctrl.dealNewFreeBoard();
       render();
-    });
-    root.querySelector('#btnNextFree')?.addEventListener('click', () => {
-      ctrl.dealNewFreeBoard();
-      render();
-    });
+    };
+    root.querySelector('#btnNewFree')?.addEventListener('click', handleNewFree);
+    root.querySelector('#btnNextFree')?.addEventListener('click', handleNewFree);
+    root.querySelector('#btnVictoryNextFree')?.addEventListener('click', handleNewFree);
 
     root.querySelector('#btnShareLink')?.addEventListener('click', (e) => {
       const url = `${window.location.origin}/yarp/?seed=${encodeURIComponent(ctrl.board.seed)}&tier=${ctrl.tier}`;
@@ -1094,7 +1250,7 @@ export function mountYarpApp(root: HTMLElement): void {
       (e.currentTarget as HTMLElement).textContent = '✓ Link Copied';
     });
 
-    root.querySelector('#btnCopyShare')?.addEventListener('click', (e) => {
+    const handleCopyShare = (e: Event) => {
       const dayComp = ctrl.getDayCompletions();
       const shownMoves = ctrl.lockedCompletion ? ctrl.lockedCompletion.moves : ctrl.moveLog.length;
       const shownSec = ctrl.lockedCompletion ? ctrl.lockedCompletion.elapsedSec : ctrl.freeSolvedSec;
@@ -1113,18 +1269,33 @@ export function mountYarpApp(root: HTMLElement): void {
       });
       navigator.clipboard?.writeText(text);
       (e.currentTarget as HTMLElement).textContent = '✓ Copied!';
-    });
+    };
+    root.querySelector('#btnCopyShare')?.addEventListener('click', handleCopyShare);
+    root.querySelector('#btnVictoryCopy')?.addEventListener('click', handleCopyShare);
 
-    root.querySelector('#btnNextDaily')?.addEventListener('click', () => {
+    const handleNextDaily = () => {
+      victoryOverlayOpen = false;
+      submitStatus = null;
       ctrl.openDailyTier();
       render();
-    });
+      refreshLeaderboard(true);
+    };
+    root.querySelector('#btnNextDaily')?.addEventListener('click', handleNextDaily);
+    root.querySelector('#btnVictoryNextDaily')?.addEventListener('click', handleNextDaily);
 
-    root.querySelector('#btnRetryFree')?.addEventListener('click', () => {
+    const handleRetryFree = () => {
       if (ctrl.resetSameBoard()) {
+        victoryOverlayOpen = false;
         puzzleAudio.play('undo');
         render();
       }
+    };
+    root.querySelector('#btnRetryFree')?.addEventListener('click', handleRetryFree);
+    root.querySelector('#btnVictoryRetry')?.addEventListener('click', handleRetryFree);
+
+    root.querySelector('#btnDismissVictory')?.addEventListener('click', () => {
+      victoryOverlayOpen = false;
+      render();
     });
 
     root.querySelector('#btnOpenYesterday')?.addEventListener('click', () => {
@@ -1188,6 +1359,13 @@ export function mountYarpApp(root: HTMLElement): void {
     });
   }
 
+  window.addEventListener('click', (e) => {
+    if (switcherOpen && !(e.target as HTMLElement)?.closest('.ttl-switcher-wrap')) {
+      switcherOpen = false;
+      render();
+    }
+  });
+
   window.addEventListener('pointerup', (e) => {
     if (swipePuck === null) return;
     const dx = e.clientX - swipeStartX;
@@ -1204,6 +1382,20 @@ export function mountYarpApp(root: HTMLElement): void {
     if ((e.target as HTMLElement)?.tagName === 'INPUT') {
       if (e.key === 'Escape' && profileOpen) {
         profileOpen = false;
+        render();
+      }
+      return;
+    }
+    if (switcherOpen) {
+      if (e.key === 'Escape') {
+        switcherOpen = false;
+        render();
+      }
+      return;
+    }
+    if (tutorialOpen) {
+      if (e.key === 'Escape') {
+        tutorialOpen = false;
         render();
       }
       return;

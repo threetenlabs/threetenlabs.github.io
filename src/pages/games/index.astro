@@ -14,8 +14,28 @@ import { EMAIL } from '../../lib/site';
   <section class="section">
     <div class="wrap" style="display:grid;gap:28px">
       <GameCartridge
+        id="yads"
+        code="03 / New Release"
+        metaNote="Daily Solitaire · Free Play"
+        title="Y.A.D.S."
+        subtitle="Yet Another Dragon Solitaire · Web"
+        description="Tactical 100% face-up dragon solitaire. Stack descending different colors, lock matching Dragon sets into Free Cells, and clear guaranteed-winnable Easy, Medium, and Hard daily deals."
+        icon="/img/yads/icon.svg"
+        iconAlt="Y.A.D.S. game icon"
+        screenshot="/img/yads/board-desktop-800.webp"
+        screenshotAlt="A Y.A.D.S. dragon solitaire table with ivory tiles and dragon lock seals"
+        screenshotWidth={800}
+        screenshotHeight={450}
+        stageUrl="threetenlabs.com/yads"
+        playHref="/yads/"
+        playLabel="Play Y.A.D.S. free"
+        showStores={false}
+        footerNote="Instant play in any desktop or mobile browser · Shared Three Ten / Y.A.S.S. leaderboard account"
+      />
+
+      <GameCartridge
         id="yarp"
-        code="02 / New Release"
+        code="02 / Released"
         metaNote="Daily Puzzle · Free Play"
         title="Y.A.R.P."
         subtitle="Yet Another Ricochet Puzzle · Web"
@@ -55,9 +75,9 @@ import { EMAIL } from '../../lib/site';
 
       <div class="panel" style="flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
         <div>
-          <span class="tag"><span class="status-dot" aria-hidden="true"></span>03–04 / Next in the lab</span>
-          <h2 style="font-size:1.25rem;margin:6px 0 4px">Y.A.D.S. &amp; Y.A.P.P.</h2>
-          <p style="margin:0">Yet Another Dragon Solitaire and Yet Another Path Puzzle are next up on the shared daily puzzle engine.</p>
+          <span class="tag"><span class="status-dot" aria-hidden="true"></span>04 / Next in the lab</span>
+          <h2 style="font-size:1.25rem;margin:6px 0 4px">Y.A.P.P. — Yet Another Path Puzzle</h2>
+          <p style="margin:0">Single-stroke continuous pathing around barrier walls is next up on the shared Three Ten daily puzzle platform.</p>
         </div>
         <a class="btn btn-outline" href={`mailto:${EMAIL}`}>Send feedback</a>
       </div>

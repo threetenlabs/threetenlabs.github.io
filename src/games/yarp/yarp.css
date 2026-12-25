@@ -15,9 +15,15 @@
 
 @media (max-width: 900px) {
   .yarp-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
+}
+
+.yarp-stage,
+.yarp-side {
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Header */
@@ -28,12 +34,20 @@
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 16px;
+  max-width: 100%;
 }
 
 .yarp-head-title {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.yarp-head-title > div {
+  min-width: 0;
 }
 
 .yarp-head-icon {
@@ -276,6 +290,121 @@
   justify-content: center;
   padding: 12px 18px;
   font-size: 0.96rem;
+}
+
+/* Mobile & Desktop Immediate Victory Overlay over the Board */
+.yarp-victory-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 19;
+  border-radius: 22px;
+  background: rgba(17, 22, 34, 0.72);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  text-align: center;
+  animation: victoryPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes victoryPopIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.yarp-victory-box {
+  width: 100%;
+  max-width: 340px;
+  background: #141923;
+  color: #f4f4f0;
+  border-radius: 20px;
+  padding: 22px 20px;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
+}
+
+.yarp-victory-box.perfect {
+  border-color: #d99b26;
+}
+
+.yarp-victory-box.perfect .yarp-score-big {
+  color: #f6c963;
+}
+
+.yarp-victory-meta {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  margin-bottom: 12px;
+}
+
+.yarp-victory-status {
+  font-size: 0.78rem;
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 8px;
+  padding: 5px 10px;
+  margin: 0 0 14px;
+}
+
+.yarp-victory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.yarp-hint-touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .yarp-hint-desktop { display: none; }
+  .yarp-hint-touch { display: inline; }
+}
+
+@media (max-width: 640px) {
+  .yarp-page {
+    padding: 10px 0 44px;
+  }
+  .yarp-head {
+    margin-bottom: 10px;
+    gap: 8px;
+    align-items: center;
+  }
+  .yarp-head-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .yarp-head .tag,
+  .yarp-subtitle {
+    display: none;
+  }
+  .yarp-head h1 {
+    font-size: 1.35rem;
+  }
+  .yarp-stage {
+    padding: 10px;
+    border-radius: 16px;
+  }
+  .yarp-goal-strip {
+    font-size: 0.72rem;
+    padding: 5px 8px;
+    margin-bottom: 8px;
+  }
+  .yarp-stage-bar {
+    margin-bottom: 8px;
+  }
+  .yarp-board-foot {
+    margin-top: 9px;
+  }
 }
 
 .yarp-stage-actions {

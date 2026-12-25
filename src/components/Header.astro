@@ -10,9 +10,12 @@ const links = [
 ---
 <header class="site-header">
   <div class="wrap">
-    <a class="logo" href="/" aria-label="Three Ten Labs home">
-      <img src="/img/brand/logo.png" alt="Three Ten Labs" width="174" height="90" />
-    </a>
+    <div class="header-top-row">
+      <a class="logo" href="/" aria-label="Three Ten Labs home">
+        <img src="/img/brand/logo.png" alt="Three Ten Labs" width="174" height="90" />
+      </a>
+      <div id="ttl-header-auth" class="header-auth-slot"></div>
+    </div>
     <div class="nav-group">
       <nav class="site-nav" aria-label="Main">
         {links.map((l) => (

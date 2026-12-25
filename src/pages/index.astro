@@ -24,8 +24,25 @@ import { EMAIL, PEOPLE } from '../lib/site';
 
       <div class="catalog-grid-2">
         <CatalogCard
+          id="yads"
+          code="03 / New Release"
+          metaNote="Daily Solitaire · Free Play"
+          title="Y.A.D.S."
+          subtitle="Yet Another Dragon Solitaire · Web"
+          description="Tactical 100% face-up dragon solitaire. Stack descending different colors, lock matching Dragon sets into Free Cells, and clear guaranteed-winnable daily tables."
+          icon="/img/yads/icon.svg"
+          iconAlt="Y.A.D.S. game icon"
+          screenshot="/img/yads/board-desktop-800.webp"
+          screenshotAlt="A Y.A.D.S. dragon solitaire table with ivory tiles, locked red dragon seal, and green dragon lock button ready"
+          stageUrl="threetenlabs.com/yads"
+          playHref="/yads/"
+          playLabel="Play Y.A.D.S. free"
+          footLabel="Desktop & Mobile Web"
+        />
+
+        <CatalogCard
           id="yarp"
-          code="02 / New Release"
+          code="02 / Released"
           metaNote="Daily Puzzle · Free Play"
           title="Y.A.R.P."
           subtitle="Yet Another Ricochet Puzzle · Web"
@@ -59,31 +76,19 @@ import { EMAIL, PEOPLE } from '../lib/site';
           footLabel="About →"
           footHref="/yass/"
         />
-      </div>
 
-      <div class="upcoming-grid-2">
-        <div class="upcoming-card">
-          <div class="upcoming-left">
-            <div class="upcoming-num" aria-hidden="true">03</div>
-            <div>
-              <div class="upcoming-kicker">Next in the lab</div>
-              <h3 class="upcoming-title">Y.A.D.S. — Dragon Solitaire</h3>
-              <p class="upcoming-desc">Tactical tile-stacking solitaire with dragon locks, guaranteed-winnable dailies, and shared Three Ten streaks.</p>
-            </div>
-          </div>
-          <span class="upcoming-pill">In Progress</span>
-        </div>
-
-        <div class="upcoming-card">
-          <div class="upcoming-left">
+        <div class="upcoming-card" style="flex-direction:column;align-items:flex-start;justify-content:center;gap:14px;padding:28px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px;">
             <div class="upcoming-num" aria-hidden="true">04</div>
-            <div>
-              <div class="upcoming-kicker">Planned</div>
-              <h3 class="upcoming-title">Y.A.P.P. — Path Puzzle</h3>
-              <p class="upcoming-desc">Single-stroke continuous pathing around barrier walls with exact par time &amp; daily leaderboards.</p>
-            </div>
+            <span class="upcoming-pill">Up Next</span>
           </div>
-          <span class="upcoming-pill">Up Next</span>
+          <div>
+            <div class="upcoming-kicker">Next in the lab</div>
+            <h2 class="upcoming-title" style="font-size:1.35rem;margin-top:4px;">Y.A.P.P. — Yet Another Path Puzzle</h2>
+            <p class="upcoming-desc" style="font-size:0.94rem;margin-top:8px;">
+              Single-stroke continuous pathing around barrier walls with exact par time, daily Easy/Medium/Hard leaderboards, and shared Three Ten streaks.
+            </p>
+          </div>
         </div>
       </div>
     </div>

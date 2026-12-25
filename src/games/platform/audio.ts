@@ -1,6 +1,15 @@
 const MUTE_KEY = 'ttl_puzzles_muted_v1';
 
-export type SoundCue = 'select' | 'slide' | 'bump' | 'undo' | 'win' | 'perfect';
+export type SoundCue =
+  | 'select'
+  | 'slide'
+  | 'bump'
+  | 'undo'
+  | 'win'
+  | 'perfect'
+  | 'tile'
+  | 'collect'
+  | 'gong';
 
 class PuzzleAudio {
   private ctx: AudioContext | null = null;
@@ -89,6 +98,20 @@ class PuzzleAudio {
         this.tone(659.25, 0.14, 'triangle', 0.07, 0.08);
         this.tone(783.99, 0.16, 'triangle', 0.07, 0.16);
         this.tone(1046.5, 0.34, 'sine', 0.08, 0.24);
+        break;
+      case 'tile':
+        // Crisp wooden mahjong-tile click
+        this.tone(320, 0.045, 'triangle', 0.07, 0, 150);
+        this.tone(920, 0.03, 'sine', 0.035, 0.005, 620);
+        break;
+      case 'collect':
+        this.tone(660, 0.08, 'sine', 0.045, 0, 880);
+        break;
+      case 'gong':
+        // Warm resonant dragon-seal lock gong
+        this.tone(196, 0.42, 'sine', 0.09, 0, 185);
+        this.tone(392, 0.32, 'triangle', 0.055, 0.01, 384);
+        this.tone(587.33, 0.24, 'sine', 0.04, 0.025, 580);
         break;
     }
   }
