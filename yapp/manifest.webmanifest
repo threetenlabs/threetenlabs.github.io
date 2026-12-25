@@ -1,0 +1,14 @@
+{
+  "name": "Y.A.P.P. — Yet Another Path Puzzle",
+  "short_name": "Y.A.P.P.",
+  "description": "Single-stroke continuous pathing around barrier walls with daily global standings.",
+  "start_url": "/yapp/",
+  "scope": "/yapp/",
+  "display": "standalone",
+  "background_color": "#0b1324",
+  "theme_color": "#0b1324",
+  "icons": [
+    { "src": "/img/yapp/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/img/yapp/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
