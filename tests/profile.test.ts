@@ -50,11 +50,12 @@ test('generateRandomHandle always produces valid 3-25 char handles', () => {
   }
 });
 
-test('validateHandle enforces length, characters, and bad-word guard', () => {
+test('validateHandle enforces length, characters, and bad-word guard without false positives', () => {
   assert.equal(validateHandle('ab').ok, false);
   assert.equal(validateHandle('a'.repeat(26)).ok, false);
   assert.equal(validateHandle('Bad<script>').ok, false);
   assert.equal(validateHandle('asshole99').ok, false);
+  assert.equal(validateHandle('SteadyKestrel82').ok, true);
 
   const ok = validateHandle('  Mike In The North  ');
   assert.equal(ok.ok, true);

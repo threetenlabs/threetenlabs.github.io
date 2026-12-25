@@ -84,11 +84,17 @@ export class DailyStore {
     };
   }
 
-  getOrStartWip(dateKey: string, tier: DifficultyTier): DailyTimerWip {
+  getWip(dateKey: string, tier: DifficultyTier): DailyTimerWip | null {
     const existing = this.getJson<DailyTimerWip | null>(`wip_${dateKey}_${tier}`, null);
     if (existing && existing.dateKey === dateKey && existing.tier === tier) {
       return existing;
     }
+    return null;
+  }
+
+  getOrStartWip(dateKey: string, tier: DifficultyTier): DailyTimerWip {
+    const existing = this.getWip(dateKey, tier);
+    if (existing) return existing;
     const fresh: DailyTimerWip = { dateKey, tier, startedAtMs: this.now(), resets: 0 };
     this.setJson(`wip_${dateKey}_${tier}`, fresh);
     return fresh;

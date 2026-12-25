@@ -40,14 +40,20 @@ const HANDLE_NOUNS = [
 ] as const;
 
 // Baseline profanity blocklist matching Y.A.S.S.'s username guard intent.
-const BLOCKED_TERMS = [
-  'anal', 'anus', 'arsehole', 'asshole', 'bastard', 'bitch', 'blowjob',
-  'bollocks', 'boner', 'bullshit', 'chink', 'clit', 'cock', 'coon', 'cunt',
-  'dick', 'dildo', 'dyke', 'fag', 'faggot', 'fuck', 'handjob', 'hitler',
-  'jizz', 'kike', 'nazi', 'nigga', 'nigger', 'orgasm', 'penis', 'piss',
-  'porn', 'prick', 'pussy', 'rape', 'rapist', 'retard', 'scrotum', 'shit',
-  'slut', 'spic', 'tits', 'twat', 'vagina', 'wank', 'whore',
+// Short terms are matched against word/camelCase tokens to avoid Scunthorpe
+// false positives (e.g. "SteadyKestrel" -> "steady" + "kestrel").
+const BLOCKED_SUBSTRINGS = [
+  'arsehole', 'asshole', 'bastard', 'bitch', 'blowjob', 'bollocks',
+  'bullshit', 'chink', 'dildo', 'faggot', 'fuck', 'handjob', 'hitler',
+  'nigga', 'nigger', 'orgasm', 'penis', 'pussy', 'rapist', 'retard',
+  'scrotum', 'shit', 'vagina', 'whore',
 ] as const;
+
+const BLOCKED_TOKENS = new Set([
+  'anal', 'anus', 'boner', 'clit', 'cock', 'coon', 'cunt', 'dick',
+  'dyke', 'fag', 'jizz', 'kike', 'nazi', 'piss', 'porn', 'prick',
+  'rape', 'slut', 'spic', 'tits', 'twat', 'wank',
+]);
 
 export async function sha256Hex(input: string): Promise<string> {
   const encoded = new TextEncoder().encode(input.trim());
@@ -99,7 +105,15 @@ export function validateHandle(raw: string): HandleValidationResult {
     };
   }
   const normalized = cleaned.toLowerCase().replace(/[^a-z0-9]/g, '');
-  if (BLOCKED_TERMS.some((term) => normalized.includes(term))) {
+  const tokens = cleaned
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .toLowerCase()
+    .split(/[^a-z]+/)
+    .filter(Boolean);
+  if (
+    BLOCKED_SUBSTRINGS.some((term) => normalized.includes(term)) ||
+    tokens.some((tok) => BLOCKED_TOKENS.has(tok))
+  ) {
     return { ok: false, error: 'Please pick a different display name.' };
   }
   return { ok: true, value: cleaned };

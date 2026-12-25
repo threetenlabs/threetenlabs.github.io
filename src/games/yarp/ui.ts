@@ -155,6 +155,22 @@ export function mountYarpApp(root: HTMLElement): void {
   let swipePuck: number | null = null;
   let swipeStartX = 0;
   let swipeStartY = 0;
+  let timerFlashing = false;
+  let timerFlashHandle: number | null = null;
+
+  function triggerStartDaily() {
+    if (!ctrl.startDailyAttempt()) return;
+    puzzleAudio.play('select');
+    timerFlashing = true;
+    if (timerFlashHandle !== null) window.clearTimeout(timerFlashHandle);
+    timerFlashHandle = window.setTimeout(() => {
+      timerFlashing = false;
+      timerFlashHandle = null;
+      const clock = document.getElementById('yarpClock');
+      if (clock) clock.classList.remove('timer-flash');
+    }, 1150);
+    render();
+  }
 
   // Yesterday's Optimal Modal state (strictly yesterday's closed Daily — never today's!)
   let yesterdayOpen = false;
@@ -511,6 +527,8 @@ export function mountYarpApp(root: HTMLElement): void {
       ? ctrl.lockedCompletion.score
       : (ctrl.freeSolvedScore ?? 0);
     const gated = ctrl.isDailyGated();
+    const pendingStart = ctrl.dailyPendingStart && !gated;
+    const boardBlocked = ctrl.isBoardBlocked();
 
     const isPerfectWin = ctrl.solved && shownMoves === optLen;
     const nextDailyTier: DifficultyTier | null =
@@ -591,16 +609,16 @@ export function mountYarpApp(root: HTMLElement): void {
               </div>
               <div class="yarp-metric">
                 <span class="yarp-metric-label">Time</span>
-                <span class="yarp-metric-val" id="yarpClock">${formatElapsed(shownSec)}</span>
+                <span class="yarp-metric-val ${timerFlashing ? 'timer-flash' : ''}" id="yarpClock">${formatElapsed(shownSec)}</span>
               </div>
             </div>
             <div class="yarp-stage-actions">
-              <button class="y-stage-btn" id="btnUndo" ${ctrl.solved || gated || ctrl.undoStack.length === 0 ? 'disabled' : ''}>↶ Undo</button>
-              <button class="y-stage-btn" id="btnReset" ${gated || (ctrl.solved && ctrl.mode === 'daily') || (ctrl.moveLog.length === 0 && !ctrl.solved) ? 'disabled' : ''}>↺ Reset</button>
+              <button class="y-stage-btn" id="btnUndo" ${ctrl.solved || boardBlocked || ctrl.undoStack.length === 0 ? 'disabled' : ''}>↶ Undo</button>
+              <button class="y-stage-btn" id="btnReset" ${boardBlocked || (ctrl.solved && ctrl.mode === 'daily') || (ctrl.moveLog.length === 0 && !ctrl.solved) ? 'disabled' : ''}>↺ Reset</button>
             </div>
           </div>
 
-          <div class="yarp-board-frame" id="yarpBoard">
+          <div class="yarp-board-frame ${pendingStart || (gated && authReady) ? 'is-masked' : ''}" id="yarpBoard">
             ${Array.from({ length: BOARD_SIZE * BOARD_SIZE }, (_, idx) => {
               const r = Math.floor(idx / BOARD_SIZE);
               const c = idx % BOARD_SIZE;
@@ -685,7 +703,22 @@ export function mountYarpApp(root: HTMLElement): void {
               </div>
             </div>
           `
-              : ''
+              : pendingStart && authReady
+                ? `
+            <div class="yarp-start-overlay">
+              <div class="yarp-start-box">
+                <span class="tag"><span class="status-dot" aria-hidden="true"></span>Daily #${puzzleNumber} · ${TIER_CONFIG[ctrl.tier].label}</span>
+                <h2>Ready to start?</h2>
+                <p>
+                  Optimal solution is <strong>${optLen} moves</strong>.
+                  The clock stays at <strong>0:00</strong> until you reveal the board.
+                </p>
+                <button class="y-btn y-btn-primary yarp-start-cta" id="btnStartDaily">▶ Start ${TIER_CONFIG[ctrl.tier].label} Daily</button>
+                <div class="yarp-gate-foot">One official solve locks in for today's leaderboard · Press Enter or click to begin</div>
+              </div>
+            </div>
+          `
+                : ''
           }
         </section>
 
@@ -862,7 +895,7 @@ export function mountYarpApp(root: HTMLElement): void {
       const pi = Number(el.dataset.puck);
       el.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
-        if (ctrl.solved || ctrl.isDailyGated()) return;
+        if (ctrl.solved || ctrl.isBoardBlocked()) return;
         swipePuck = pi;
         swipeStartX = e.clientX;
         swipeStartY = e.clientY;
@@ -905,6 +938,10 @@ export function mountYarpApp(root: HTMLElement): void {
     root.querySelector('#btnMute')?.addEventListener('click', () => {
       puzzleAudio.toggleMute();
       render();
+    });
+
+    root.querySelector('#btnStartDaily')?.addEventListener('click', () => {
+      triggerStartDaily();
     });
 
     root.querySelector('#btnQuickSignIn')?.addEventListener('click', () => {
@@ -1193,7 +1230,14 @@ export function mountYarpApp(root: HTMLElement): void {
       }
       return;
     }
-    if (ctrl.isDailyGated()) return;
+    if (ctrl.dailyPendingStart && !ctrl.isDailyGated() && authReady) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerStartDaily();
+      }
+      return;
+    }
+    if (ctrl.isBoardBlocked()) return;
     if (['1', '2', '3', '4'].includes(e.key)) {
       if (ctrl.selectPuck(Number(e.key) - 1)) {
         puzzleAudio.play('select');
@@ -1230,7 +1274,7 @@ export function mountYarpApp(root: HTMLElement): void {
   window.setInterval(() => {
     const sec = ctrl.tickElapsed();
     const clock = document.getElementById('yarpClock');
-    if (clock && !ctrl.solved && !ctrl.isDailyGated()) {
+    if (clock && !ctrl.solved && !ctrl.isBoardBlocked()) {
       clock.textContent = formatElapsed(sec);
     }
     const cd = document.getElementById('yarpCountdown');
