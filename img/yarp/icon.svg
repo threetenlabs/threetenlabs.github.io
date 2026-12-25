@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <rect width="256" height="256" rx="56" fill="#0d1829"/>
+  <rect x="14" y="14" width="228" height="228" rx="44" stroke="#24a8c7" stroke-opacity="0.35" stroke-width="4"/>
+  <!-- Subtle blueprint grid -->
+  <path d="M68 38V218M128 38V218M188 38V218M38 68H218M38 128H218M38 188H218" stroke="#94a3b8" stroke-opacity="0.14" stroke-width="2"/>
+  <!-- L-shaped steel bumpers -->
+  <path d="M188 68H148V108" stroke="#e2e8f0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M68 188H108V148" stroke="#e2e8f0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Ricochet trajectory -->
+  <path d="M74 74H168V168" stroke="#38bdf8" stroke-width="6" stroke-dasharray="10 10" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Target beacon -->
+  <circle cx="168" cy="168" r="24" fill="#f43f5e" fill-opacity="0.22" stroke="#fb7185" stroke-width="4" stroke-dasharray="7 5"/>
+  <!-- Cyan bumper puck -->
+  <circle cx="168" cy="108" r="18" fill="#0284c7" stroke="#bae6fd" stroke-width="4"/>
+  <!-- Coral target puck -->
+  <circle cx="74" cy="74" r="22" fill="#e11d48" stroke="#fecdd3" stroke-width="4"/>
+  <path d="M74 61L77.5 69.5L86.5 70.2L79.5 76L81.7 85L74 80.2L66.3 85L68.5 76L61.5 70.2L70.5 69.5L74 61Z" fill="#fff"/>
+</svg>
