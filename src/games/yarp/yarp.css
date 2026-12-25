@@ -216,6 +216,68 @@
   color: #c83e2b;
 }
 
+.yarp-metric-val.timer-flash {
+  display: inline-block;
+  transform-origin: left center;
+  animation: timerStartFlash 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes timerStartFlash {
+  0%   { color: #d93829; transform: scale(1.22); font-weight: 900; }
+  30%  { color: #151922; transform: scale(1.06); font-weight: 900; }
+  55%  { color: #d93829; transform: scale(1.16); font-weight: 900; }
+  100% { color: #141820; transform: scale(1); font-weight: 700; }
+}
+
+.yarp-board-frame.is-masked {
+  filter: blur(11px);
+  pointer-events: none;
+  user-select: none;
+}
+
+.yarp-start-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  border-radius: 22px;
+  background: rgba(230, 227, 218, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.yarp-start-box {
+  max-width: 350px;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 18px;
+  padding: 24px 22px;
+  border: 1.5px solid var(--line-strong);
+  box-shadow: var(--shadow-lg);
+}
+
+.yarp-start-box h2 {
+  font-size: 1.3rem;
+  margin: 10px 0 6px;
+}
+
+.yarp-start-box p {
+  font-size: 0.9rem;
+  color: var(--body);
+  margin: 0 0 18px;
+  line-height: 1.5;
+}
+
+.yarp-start-cta {
+  width: 100%;
+  justify-content: center;
+  padding: 12px 18px;
+  font-size: 0.96rem;
+}
+
 .yarp-stage-actions {
   display: flex;
   gap: 6px;
@@ -323,6 +385,7 @@
 
 .yarp-cell.dest::after {
   content: '';
+  position: absolute;
   width: 26%;
   height: 26%;
   border-radius: 50%;
@@ -332,6 +395,27 @@
 
 .yarp-cell.dest:hover::after {
   transform: scale(1.3);
+}
+
+/* When a puck can slide onto the goal cell, highlight the goal ring itself instead of stacking a dot */
+.yarp-cell.goal.dest {
+  background: rgba(217, 56, 41, 0.18);
+}
+
+.yarp-cell.goal.dest::after {
+  content: none;
+}
+
+.yarp-cell.goal.dest .yarp-goal-beacon {
+  border-style: solid;
+  background: rgba(217, 56, 41, 0.14);
+  box-shadow: 0 0 0 2.5px #222733;
+  transform: scale(1.06);
+  transition: transform 0.14s var(--ease), box-shadow 0.14s var(--ease);
+}
+
+.yarp-cell.goal.dest:hover .yarp-goal-beacon {
+  transform: scale(1.12);
 }
 
 /* Flat Crisp Enamel Pucks (zero fuzzy 3D bevels) */

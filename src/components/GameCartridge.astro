@@ -8,6 +8,7 @@ interface Props {
   subtitle: string;
   description: string;
   rating?: string;
+  metaNote?: string;
   icon: string;
   iconAlt: string;
   screenshot: string;
@@ -19,6 +20,8 @@ interface Props {
   playLabel?: string;
   detailsHref?: string;
   campaign?: string;
+  showStores?: boolean;
+  footerNote?: string;
   asHero?: boolean;
 }
 
@@ -29,6 +32,7 @@ const {
   subtitle,
   description,
   rating,
+  metaNote,
   icon,
   iconAlt,
   screenshot,
@@ -40,6 +44,8 @@ const {
   playLabel = 'Play free in browser',
   detailsHref,
   campaign = 'website',
+  showStores = true,
+  footerNote,
   asHero = false,
 } = Astro.props;
 ---
@@ -49,6 +55,7 @@ const {
       <div class="cartridge-meta">
         <span class="cartridge-code">{code}</span>
         {rating && <span class="cartridge-rating"><strong>★★★★★</strong> {rating}</span>}
+        {metaNote && <span class="cartridge-rating">{metaNote}</span>}
       </div>
 
       <div class="cartridge-title-row">
@@ -66,11 +73,17 @@ const {
         {detailsHref && <a class="btn btn-game-ghost" href={detailsHref}>About the game</a>}
       </div>
 
-      <div class="cartridge-stores">
-        <div class="btn-row">
-          <StoreButtons campaign={campaign} />
+      {showStores ? (
+        <div class="cartridge-stores">
+          <div class="btn-row">
+            <StoreButtons campaign={campaign} />
+          </div>
         </div>
-      </div>
+      ) : footerNote ? (
+        <div class="cartridge-stores">
+          <p class="cartridge-foot-note">{footerNote}</p>
+        </div>
+      ) : null}
     </div>
 
     <a class="stage-link" href={playHref} aria-label={`${playLabel}: ${title}`}>

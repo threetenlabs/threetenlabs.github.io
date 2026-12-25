@@ -88,6 +88,7 @@ export class YarpController {
   undoStack: UndoSnapshot[] = [];
   resets = 0;
   solved = false;
+  dailyPendingStart = false;
   lockedCompletion: DailyTierCompletion | null = null;
   freeSolvedScore: number | null = null;
   freeSolvedSec = 0;
@@ -138,6 +139,22 @@ export class YarpController {
 
   isDailyGated(): boolean {
     return this.mode === 'daily' && !this.signedInUser;
+  }
+
+  isBoardBlocked(): boolean {
+    return this.isDailyGated() || this.dailyPendingStart;
+  }
+
+  startDailyAttempt(): boolean {
+    if (this.mode !== 'daily' || !this.signedInUser || this.solved || !this.dailyPendingStart) {
+      return false;
+    }
+    const wip = this.store.getOrStartWip(this.dateKey, this.tier);
+    this.dailyPendingStart = false;
+    this.startMs = wip.startedAtMs;
+    this.resets = wip.resets;
+    this.elapsedSec = Math.max(0, Math.floor((this.now() - this.startMs) / 1000));
+    return true;
   }
 
   pickInitialDailyTier(): DifficultyTier {
@@ -214,6 +231,7 @@ export class YarpController {
       if (!hasKnownSession) {
         this.lockedCompletion = null;
         this.solved = false;
+        this.dailyPendingStart = false;
         this.elapsedSec = 0;
         this.resets = 0;
       } else {
@@ -221,6 +239,7 @@ export class YarpController {
         if (done) {
           this.lockedCompletion = done;
           this.solved = true;
+          this.dailyPendingStart = false;
           this.elapsedSec = done.elapsedSec;
           this.resets = done.resets;
           if (done.finalPositions && done.finalPositions.length === 4) {
@@ -233,14 +252,24 @@ export class YarpController {
         } else if (this.signedInUser) {
           this.lockedCompletion = null;
           this.solved = false;
-          const wip = this.store.getOrStartWip(this.dateKey, this.tier);
-          this.startMs = wip.startedAtMs;
-          this.resets = wip.resets;
-          this.elapsedSec = Math.max(0, Math.floor((this.now() - this.startMs) / 1000));
+          const existingWip = this.store.getWip(this.dateKey, this.tier);
+          if (existingWip) {
+            this.dailyPendingStart = false;
+            this.startMs = existingWip.startedAtMs;
+            this.resets = existingWip.resets;
+            this.elapsedSec = Math.max(0, Math.floor((this.now() - this.startMs) / 1000));
+          } else {
+            // Require explicit click-to-start so the timer never ticks before the player is ready
+            this.dailyPendingStart = true;
+            this.startMs = this.now();
+            this.resets = 0;
+            this.elapsedSec = 0;
+          }
         } else {
           // Waiting for async Firebase Auth resolution on a returning signed-in player
           this.lockedCompletion = null;
           this.solved = false;
+          this.dailyPendingStart = !this.store.getWip(this.dateKey, this.tier);
           this.elapsedSec = 0;
           this.resets = 0;
         }
@@ -248,6 +277,7 @@ export class YarpController {
     } else {
       this.lockedCompletion = null;
       this.solved = false;
+      this.dailyPendingStart = false;
       this.resets = 0;
       this.startMs = this.now();
       this.elapsedSec = 0;
@@ -327,7 +357,7 @@ export class YarpController {
   }
 
   selectPuck(puckIdx: number): boolean {
-    if (this.isDailyGated() || puckIdx < 0 || puckIdx > 3 || this.selectedPuck === puckIdx) {
+    if (this.isBoardBlocked() || puckIdx < 0 || puckIdx > 3 || this.selectedPuck === puckIdx) {
       return false;
     }
     this.selectedPuck = puckIdx;
@@ -335,7 +365,7 @@ export class YarpController {
   }
 
   slide(puckIdx: number, dirIdx: DirIndex): SlideOutcome {
-    if (this.solved || this.isDailyGated()) {
+    if (this.solved || this.isBoardBlocked()) {
       return { moved: false, solvedNow: false, isPerfect: false, puck: puckIdx, newlyEarned: [] };
     }
     const from = this.positions[puckIdx];
@@ -409,7 +439,7 @@ export class YarpController {
   }
 
   undo(): boolean {
-    if (this.solved || this.isDailyGated() || this.undoStack.length === 0) return false;
+    if (this.solved || this.isBoardBlocked() || this.undoStack.length === 0) return false;
     const prev = this.undoStack.pop()!;
     this.positions = prev.positions;
     this.moveLog = prev.moveLog;
@@ -422,7 +452,7 @@ export class YarpController {
    * Never generates a new board and never unlocks a completed Official Daily.
    */
   resetSameBoard(): boolean {
-    if (this.isDailyGated()) return false;
+    if (this.isBoardBlocked()) return false;
     if (this.solved && this.mode === 'daily') return false;
     if (!this.solved && this.moveLog.length === 0) return false;
 
@@ -449,7 +479,7 @@ export class YarpController {
   }
 
   tickElapsed(): number {
-    if (!this.solved && !this.isDailyGated()) {
+    if (!this.solved && !this.isBoardBlocked()) {
       this.elapsedSec = Math.max(0, Math.floor((this.now() - this.startMs) / 1000));
     }
     return this.elapsedSec;
@@ -458,7 +488,7 @@ export class YarpController {
   getDestinations(): { destMap: Map<number, DirIndex>; trailSet: Set<number> } {
     const destMap = new Map<number, DirIndex>();
     const trailSet = new Set<number>();
-    if (this.solved || this.isDailyGated()) return { destMap, trailSet };
+    if (this.solved || this.isBoardBlocked()) return { destMap, trailSet };
 
     for (const dir of DIRS) {
       const to = slidePuck(this.board.walls, this.positions, this.selectedPuck, dir.index);

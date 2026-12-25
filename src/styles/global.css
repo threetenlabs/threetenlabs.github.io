@@ -61,20 +61,20 @@
   --game-tint-ink: #0f4b38;
 }
 
-/* Per-game cartridge palette: Y.A.R.P. (midnight blueprint cobalt + surgical cyan) */
+/* Per-game cartridge palette: Y.A.R.P. (Studio Hardware graphite + vermilion coral) */
 [data-game='yarp'] {
-  --game-bg: #0f1c30;
-  --game-bg-deep: #08111f;
-  --game-surface: rgba(255, 255, 255, 0.06);
-  --game-border: rgba(56, 189, 248, 0.22);
-  --game-accent: #38bdf8;
-  --game-accent-hover: #7dd3fc;
-  --game-ink-on-accent: #061420;
-  --game-text: #f1f5f9;
-  --game-muted: #94a3b8;
-  --game-tint-bg: #edf5fa;
-  --game-tint-border: rgba(15, 28, 48, 0.14);
-  --game-tint-ink: #0c4a6e;
+  --game-bg: #1f2430;
+  --game-bg-deep: #131720;
+  --game-surface: rgba(255, 255, 255, 0.07);
+  --game-border: rgba(255, 255, 255, 0.16);
+  --game-accent: #f56a58;
+  --game-accent-hover: #ff8575;
+  --game-ink-on-accent: #131720;
+  --game-text: #f4f4f0;
+  --game-muted: #b6bdc9;
+  --game-tint-bg: #f3f1eb;
+  --game-tint-border: rgba(21, 25, 34, 0.14);
+  --game-tint-ink: #b93122;
 }
 
 *,
@@ -527,6 +527,198 @@ p {
     gap: 16px;
     margin-bottom: 28px;
   }
+}
+
+.cartridge-stack {
+  display: grid;
+  gap: 28px;
+}
+
+/* Option A — 2x2 Visual Cartridge Grid (Homepage) */
+.catalog-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.catalog-card {
+  position: relative;
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  background:
+    radial-gradient(120% 90% at 85% 12%, rgba(255, 255, 255, 0.08), transparent 55%),
+    linear-gradient(150deg, var(--game-bg) 0%, var(--game-bg-deep) 100%);
+  color: var(--game-text);
+  border: 1px solid rgba(17, 22, 34, 0.16);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.catalog-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.catalog-stage {
+  border-radius: 14px;
+}
+
+.catalog-title-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.catalog-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
+  flex: none;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34), 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.catalog-title-row h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.3rem, 1.9vw, 1.55rem);
+  line-height: 1.1;
+}
+
+.catalog-sub {
+  margin: 3px 0 0;
+  font-size: 0.84rem;
+  color: var(--game-muted);
+}
+
+.catalog-desc {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.52;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.catalog-actions {
+  margin-top: auto;
+  padding-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.catalog-btn {
+  min-height: 42px;
+  padding: 9px 17px;
+  font-size: 0.9rem;
+}
+
+.catalog-foot-label,
+.catalog-foot-link {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--game-muted);
+  text-decoration: none;
+}
+
+.catalog-foot-link:hover {
+  color: #fff;
+}
+
+.upcoming-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 22px;
+}
+
+.upcoming-card {
+  background: var(--surface);
+  border: 1.5px dashed rgba(17, 22, 34, 0.2);
+  border-radius: 18px;
+  padding: 20px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.upcoming-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-width: 0;
+}
+
+.upcoming-num {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  background: var(--paper-2);
+  border: 1px solid var(--line-strong);
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.96rem;
+  color: var(--muted);
+}
+
+.upcoming-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.upcoming-title {
+  margin: 2px 0 0;
+  font-size: 1.08rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.upcoming-desc {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--body);
+}
+
+.upcoming-pill {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--muted);
+  white-space: nowrap;
+  flex: none;
+}
+
+@media (max-width: 900px) {
+  .catalog-grid-2,
+  .upcoming-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.cartridge-foot-note {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--game-muted);
+  letter-spacing: 0.01em;
 }
 
 /* Flagship Game Cartridge Panel */

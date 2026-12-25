@@ -134,6 +134,9 @@ describe('Y.A.R.P. Controller Regression Suite', () => {
     ctrl.openDailyTier('easy');
     ctrl.signInPreview('apple', 'Helf');
     assert.equal(ctrl.isDailyGated(), false);
+    assert.equal(ctrl.dailyPendingStart, true);
+    assert.equal(ctrl.startDailyAttempt(), true);
+    assert.equal(ctrl.dailyPendingStart, false);
     assert.equal(ctrl.board.seed, getDailySeed('2026-12-24'));
 
     // Make a move, reset mid-attempt (resets should increment to 1), then solve cleanly
@@ -263,6 +266,7 @@ describe('Y.A.R.P. Controller Regression Suite', () => {
     // Solve all 3 daily tiers so reload stays on Hard (solved)
     for (const tier of ['easy', 'medium', 'hard'] as const) {
       first.ctrl.openDailyTier(tier);
+      first.ctrl.startDailyAttempt();
       for (const mv of first.ctrl.board.optimalMoves) {
         first.ctrl.slide(mv.puck, mv.dir);
       }
@@ -281,5 +285,48 @@ describe('Y.A.R.P. Controller Regression Suite', () => {
     reloaded.ctrl.signInPreview('google', 'MikeInTheNorth');
     assert.equal(reloaded.ctrl.solved, true);
     assert.deepEqual(reloaded.ctrl.positions, hardFinalPositions);
+  });
+
+  it('holds Daily timer at 0:00 until Click-to-Start, and resumes live timer across refresh', () => {
+    const local = new MemoryStorage();
+    const session = new MemoryStorage();
+    let clock = 1_700_000_000_000;
+    const makeAt = () => {
+      const store = new DailyStore('yarp', { storage: local, now: () => clock });
+      return new YarpController({
+        dateKey: '2026-12-24',
+        store,
+        localStorage: local,
+        sessionStorage: session,
+        now: () => clock,
+      });
+    };
+
+    const ctrl = makeAt();
+    ctrl.openDailyTier('medium');
+    ctrl.signInPreview('google', 'MikeInTheNorth');
+    assert.equal(ctrl.dailyPendingStart, true);
+
+    // Waiting 45 seconds before clicking Start keeps timer frozen at 0:00 and blocks moves
+    clock += 45_000;
+    assert.equal(ctrl.tickElapsed(), 0);
+    const mv = ctrl.board.optimalMoves[0];
+    assert.equal(ctrl.slide(mv.puck, mv.dir).moved, false);
+
+    // Clicking Start unlocks board and begins timer from now (0:00)
+    assert.equal(ctrl.startDailyAttempt(), true);
+    assert.equal(ctrl.dailyPendingStart, false);
+    assert.equal(ctrl.tickElapsed(), 0);
+
+    // 18 seconds pass, then player reloads mid-attempt -> resumes straight into live timer (no overlay reset!)
+    clock += 18_000;
+    assert.equal(ctrl.tickElapsed(), 18);
+
+    const reloaded = makeAt();
+    reloaded.openDailyTier('medium');
+    reloaded.signInPreview('google', 'MikeInTheNorth');
+    assert.equal(reloaded.dailyPendingStart, false);
+    assert.equal(reloaded.tickElapsed(), 18);
+    assert.equal(reloaded.slide(mv.puck, mv.dir).moved, true);
   });
 });
