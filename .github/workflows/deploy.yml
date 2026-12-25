@@ -25,18 +25,8 @@ jobs:
       - run: npm ci
       - name: Build the site
         run: npx astro build
-      # The browser game is a Flutter build from threetenlabs/yass (make build-web-prod),
-      # attached as play.zip to a release of this repo. game.json names the release.
-      - name: Add the game at /play/
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          tag=$(node -p "require('./game.json').release || ''")
-          if [ -z "$tag" ]; then echo "game.json names no release: refusing to deploy a site without its game"; exit 1; fi
-          gh release download "$tag" --pattern play.zip --dir /tmp
-          mkdir -p dist/play && unzip -q /tmp/play.zip -d dist/play
       - name: Check the build
-        run: REQUIRE_GAME=1 node scripts/check-build.mjs
+        run: node scripts/check-build.mjs
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:

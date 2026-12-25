@@ -57,7 +57,7 @@ const app = {
         var target = null;
         if (platform === 'ios') target = iosBase.replace('__C__', encodeURIComponent(promoter));
         else if (platform === 'android') target = androidBase.replace('__C__', encodeURIComponent(promoter)).replace('__M__', medium);
-        else if (isShare) target = '/play/?shareId=' + encodeURIComponent(shareId);
+        else if (isShare) target = 'https://yetanother.games/play/?shareId=' + encodeURIComponent(shareId);
         if (target) setTimeout(function () { location.replace(target); }, platform ? 250 : 0);
       })();
     </script>
@@ -77,8 +77,8 @@ const app = {
         iconAlt="Y.A.S.S. app icon"
         screenshot="/img/yass/board-desktop.webp"
         screenshotAlt="Y.A.S.S. spider solitaire in a browser window"
-        stageUrl="threetenlabs.com/play"
-        playHref="/play/"
+        stageUrl="yetanother.games/play"
+        playHref="https://yetanother.games/play/"
         playLabel="Play free in browser"
         campaign={campaign}
         asHero
@@ -108,7 +108,7 @@ const app = {
             </div>
           </div>
           <div>
-            <a class="btn btn-game btn-compact" href="/play/">Play today's deal</a>
+            <a class="btn btn-game btn-compact" href="https://yetanother.games/play/">Play today's deal</a>
           </div>
         </div>
 
@@ -232,7 +232,7 @@ const app = {
           <h2>Today's deal is waiting.</h2>
           <p>No download and no account needed. Sign in with Google and your browser scores reach the same leaderboards as the phone apps.</p>
         </div>
-        <a class="btn btn-game" href="/play/">Play free in browser</a>
+        <a class="btn btn-game" href="https://yetanother.games/play/">Play free in browser</a>
       </div>
     </div>
   </section>

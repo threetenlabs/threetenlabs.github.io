@@ -15,7 +15,7 @@ _Last updated: December 24, 2026_
 - Your display name, avatar and scores appear on the public leaderboards.
 - The game is free because it shows ads, served by Google AdMob. On iPhone, ads are personalised only if you allow tracking when asked.
 - We use Google Firebase to run the game, measure how it is used, and find crashes. We do not sell your personal information.
-- You can also play in your web browser at [threetenlabs.com/play](https://www.threetenlabs.com/play/). The browser version shows no ads and uses cookies for analytics; see [Playing in a Web Browser](#playing-in-a-web-browser).
+- You can also play in your web browser at [yetanother.games/play](https://yetanother.games/play/). The browser version shows no ads and uses cookies for analytics; see [Playing in a Web Browser](#playing-in-a-web-browser).
 - You can delete your account from inside the app, or email us at [hello@threetenlabs.com](mailto:hello@threetenlabs.com) to have your data removed.
 
 
@@ -37,7 +37,7 @@ For the purposes of this Privacy Policy:
 
 - **Account** means a unique account created for you to access our Service or parts of our Service. This includes a guest account created automatically when you first open the Application.
 - **Affiliate** means an entity that controls, is controlled by or is under common control with a party, where "control" means ownership of 50% or more of the shares, equity interest or other securities entitled to vote for election of directors or other managing authority.
-- **Application** refers to Y.A.S.S. (Yet Another Spider Solitaire), the software program provided by the Company for iOS and Android, and its version that runs in a web browser at www.threetenlabs.com/play.
+- **Application** refers to Y.A.S.S. (Yet Another Spider Solitaire), the software program provided by the Company for iOS and Android, and its version that runs in a web browser at yetanother.games/play.
 - **Company** (referred to as either "the Company", "We", "Us" or "Our" in this Policy) refers to ThreeTen Labs LLC, 4536 Meadowview Drive, Lima, OH 45805.
 - **Country** refers to: Ohio, United States.
 - **Device** means any device that can access the Service, such as a cellphone, a digital tablet or a computer.
@@ -127,7 +127,7 @@ We do not sell your Personal Data. We may share your personal information in the
 
 ## Playing in a Web Browser
 
-The web version of the Application at [www.threetenlabs.com/play](https://www.threetenlabs.com/play/) works like the app, with these differences:
+The web version of the Application at [yetanother.games/play](https://yetanother.games/play/) works like the app, with these differences:
 
 - You play as a guest. You can sign in with Google, through a Google window that opens in your browser; Sign in with Apple is not offered.
 - Your game in progress and your settings are saved in your browser's local storage instead of on your Device. Clearing your browser's site data removes them, along with a guest account that was not signed in.
