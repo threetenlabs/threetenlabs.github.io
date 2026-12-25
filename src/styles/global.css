@@ -2415,7 +2415,8 @@ a.card:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 48px;
-  padding: 48px 0 72px;
+  padding-top: 48px;
+  padding-bottom: 72px;
 }
 
 .prose {
