@@ -93,6 +93,22 @@
   --game-tint-ink: #12372d;
 }
 
+/* Per-game cartridge palette: Y.A.P.P. (Midnight Blueprint Indigo + Luminous Copper) */
+[data-game='yapp'] {
+  --game-bg: #101b33;
+  --game-bg-deep: #080f1f;
+  --game-surface: rgba(255, 255, 255, 0.07);
+  --game-border: rgba(245, 158, 11, 0.3);
+  --game-accent: #f59e0b;
+  --game-accent-hover: #fbbf24;
+  --game-ink-on-accent: #140e02;
+  --game-text: #f1f5f9;
+  --game-muted: #94a3b8;
+  --game-tint-bg: #eef2ff;
+  --game-tint-border: rgba(16, 27, 51, 0.16);
+  --game-tint-ink: #1e3a8a;
+}
+
 *,
 *::before,
 *::after {
@@ -821,6 +837,70 @@ p {
   45%, 78% { transform: translate(0, -88px); opacity: 1; }
   92% { transform: translate(0, -88px); opacity: 0; }
   100% { transform: translate(0, 0); opacity: 1; }
+}
+
+/* Y.A.P.P. Animated Tutorial Stages */
+.tut-yapp-stage {
+  background: radial-gradient(circle at 50% 20%, #192948 0%, #0d1629 100%);
+  border-color: rgba(245, 158, 11, 0.26);
+}
+
+.tut-yapp-svg {
+  width: 224px;
+  height: auto;
+  display: block;
+}
+
+.tut-yapp-cells rect {
+  fill: #1b2b49;
+  stroke: rgba(148, 163, 184, 0.2);
+  stroke-width: 1.5;
+}
+
+.tut-yapp-wall {
+  stroke: #f8fafc;
+  stroke-width: 6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(248, 250, 252, 0.45));
+}
+
+.tut-yapp-ribbon {
+  fill: none;
+  stroke: #f59e0b;
+  stroke-width: 18;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+  filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.45));
+}
+
+.anim-yapp-trace {
+  animation: tutYappDraw 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.anim-yapp-detour {
+  animation: tutYappDraw 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes tutYappDraw {
+  0%, 8%   { stroke-dashoffset: 320; }
+  66%, 86% { stroke-dashoffset: 0; }
+  100%     { stroke-dashoffset: 320; }
+}
+
+.tut-yapp-node circle {
+  fill: #0f172a;
+  stroke: #fde68a;
+  stroke-width: 2.5;
+}
+
+.tut-yapp-node text {
+  fill: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 800;
+  text-anchor: middle;
 }
 
 .ttl-tut-body {
@@ -2533,4 +2613,53 @@ a.card:hover {
   .rise-delay {
     animation: riseIn 480ms var(--ease) 90ms both;
   }
+}
+
+/* Midnight Eastern Rollover Banner (iOS Home Screen Web Apps & long-lived tabs) */
+.ttl-rollover-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 98;
+  width: min(560px, calc(100vw - 24px));
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: #101b33;
+  color: #f8fafc;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+}
+
+.ttl-rollover-bar strong {
+  color: #fde047;
+}
+
+.ttl-rollover-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ttl-rollover-btn {
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ttl-rollover-btn.primary {
+  background: #f59e0b;
+  border-color: #f59e0b;
+  color: #140e02;
 }

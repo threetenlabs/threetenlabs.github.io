@@ -70,7 +70,17 @@ export interface SubmitYadsPayload {
   resets: number;
 }
 
-export type SubmitPuzzlePayload = SubmitYarpPayload | SubmitYadsPayload;
+export interface SubmitYappPayload {
+  gameId: 'yapp';
+  dateKey: string;
+  tier: DifficultyTier;
+  movesLog: number[];
+  elapsedSec: number;
+  undos: number;
+  resets: number;
+}
+
+export type SubmitPuzzlePayload = SubmitYarpPayload | SubmitYadsPayload | SubmitYappPayload;
 
 export interface SubmitYarpResult {
   ok: boolean;
@@ -370,15 +380,19 @@ export async function fetchLiveDailyLeaderboard(params: {
     const rows = Array.isArray(data.top) ? data.top : [];
     const entries: LeaderboardEntry[] = rows.map((row, idx) => {
       const over = row.moves - row.optimal;
+      const isYapp = params.gameId === 'yapp';
+      const detail = isYapp
+        ? `${formatElapsed(row.elapsedSec)}${row.moves === 0 ? ' · Flawless' : ` · ${row.moves} ${row.moves === 1 ? 'trim' : 'trims'}`}`
+        : `${row.moves} moves · ${formatElapsed(row.elapsedSec)}${over === 0 ? ' · Optimal' : ''}`;
       return {
         rank: idx + 1,
         displayName: row.displayName || 'Player',
         avatar: row.avatar || '',
         score: row.score,
-        detail: `${row.moves} moves · ${formatElapsed(row.elapsedSec)}${over === 0 ? ' · Optimal' : ''}`,
+        detail,
         isCurrentUser: Boolean(params.currentUid && row.uid === params.currentUid),
         isCreator: Boolean(row.isCreator),
-        perfect: over === 0,
+        perfect: isYapp ? row.moves === 0 : over === 0,
       };
     });
     return { entries, live: true };

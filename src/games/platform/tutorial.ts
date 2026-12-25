@@ -4,7 +4,7 @@
  * showing the exact game mechanic in motion.
  */
 
-export type TutorialGameId = 'yarp' | 'yads';
+export type TutorialGameId = 'yarp' | 'yads' | 'yapp';
 
 interface TutorialSlide {
   kicker: string;
@@ -142,17 +142,94 @@ const YADS_SLIDES: TutorialSlide[] = [
   },
 ];
 
+const YAPP_SLIDES: TutorialSlide[] = [
+  {
+    kicker: 'Step 1 of 3 · Continuous Trace',
+    title: 'Connect waypoints 1 → 2 → 3 in order',
+    body: 'Press on node 1 and drag smoothly across adjacent squares to draw one continuous path. You must pass through every numbered node in exact ascending order.',
+    stageHtml: `
+      <div class="tut-stage tut-yapp-stage">
+        <svg class="tut-yapp-svg" viewBox="0 0 180 120" aria-hidden="true">
+          <g class="tut-yapp-cells">
+            <rect x="12" y="10" width="46" height="46" rx="8" />
+            <rect x="67" y="10" width="46" height="46" rx="8" />
+            <rect x="122" y="10" width="46" height="46" rx="8" />
+            <rect x="12" y="64" width="46" height="46" rx="8" />
+            <rect x="67" y="64" width="46" height="46" rx="8" />
+            <rect x="122" y="64" width="46" height="46" rx="8" />
+          </g>
+          <path class="tut-yapp-ribbon anim-yapp-trace" d="M 35 33 L 90 33 L 145 33 L 145 87 L 90 87 L 35 87" />
+          <g class="tut-yapp-node"><circle cx="35" cy="33" r="14" /><text x="35" y="38">1</text></g>
+          <g class="tut-yapp-node"><circle cx="145" cy="33" r="14" /><text x="145" y="38">2</text></g>
+          <g class="tut-yapp-node"><circle cx="35" cy="87" r="14" /><text x="35" y="92">3</text></g>
+        </svg>
+      </div>
+    `,
+  },
+  {
+    kicker: 'Step 2 of 3 · Fill Every Square',
+    title: 'Route around walls & cover every cell',
+    body: 'Thick dark barrier walls block direct crossings. Your path cannot cross itself, and every single square on the grid must be filled before landing on the final number.',
+    stageHtml: `
+      <div class="tut-stage tut-yapp-stage">
+        <svg class="tut-yapp-svg" viewBox="0 0 180 120" aria-hidden="true">
+          <g class="tut-yapp-cells">
+            <rect x="12" y="10" width="46" height="46" rx="8" />
+            <rect x="67" y="10" width="46" height="46" rx="8" />
+            <rect x="122" y="10" width="46" height="46" rx="8" />
+            <rect x="12" y="64" width="46" height="46" rx="8" />
+            <rect x="67" y="64" width="46" height="46" rx="8" />
+            <rect x="122" y="64" width="46" height="46" rx="8" />
+          </g>
+          <line class="tut-yapp-wall" x1="62.5" y1="8" x2="62.5" y2="58" />
+          <path class="tut-yapp-ribbon anim-yapp-detour" d="M 35 33 L 35 87 L 90 87 L 90 33 L 145 33 L 145 87" />
+          <g class="tut-yapp-node"><circle cx="35" cy="33" r="14" /><text x="35" y="38">1</text></g>
+          <g class="tut-yapp-node"><circle cx="90" cy="33" r="14" /><text x="90" y="38">2</text></g>
+          <g class="tut-yapp-node"><circle cx="145" cy="87" r="14" /><text x="145" y="92">3</text></g>
+        </svg>
+      </div>
+    `,
+  },
+  {
+    kicker: 'Step 3 of 3 · Flow & Scoring',
+    title: 'Drag back to erase · Solve cleanly for top score',
+    body: 'Drag backward along your ribbon—or tap any earlier square—to trim back cleanly. Fewer backtracks and brisker times earn top Daily leaderboard scores!',
+    stageHtml: `
+      <div class="tut-stage tut-score-stage">
+        <div class="tut-score-card">
+          <span class="tut-score-tag">★ FLAWLESS SINGLE STROKE</span>
+          <div class="tut-score-nums">
+            <div><small>GRIDS</small><b>5×5 · 6×6 · 7×7</b></div>
+            <div><small>BACKTRACKS</small><b class="red">0</b></div>
+          </div>
+          <div class="tut-score-sub">Yesterday's Solution unlocks each day at midnight ET so you can inspect tricky routes.</div>
+        </div>
+      </div>
+    `,
+  },
+];
+
 export function renderTutorialModal(params: {
   gameId: TutorialGameId;
   open: boolean;
   step: number;
 }): string {
   if (!params.open) return '';
-  const slides = params.gameId === 'yarp' ? YARP_SLIDES : YADS_SLIDES;
+  const slides =
+    params.gameId === 'yarp'
+      ? YARP_SLIDES
+      : params.gameId === 'yads'
+        ? YADS_SLIDES
+        : YAPP_SLIDES;
   const idx = Math.max(0, Math.min(slides.length - 1, params.step));
   const slide = slides[idx];
   const isLast = idx === slides.length - 1;
-  const label = params.gameId === 'yarp' ? 'How to Play Y.A.R.P.' : 'How to Play Y.A.D.S.';
+  const label =
+    params.gameId === 'yarp'
+      ? 'How to Play Y.A.R.P.'
+      : params.gameId === 'yads'
+        ? 'How to Play Y.A.D.S.'
+        : 'How to Play Y.A.P.P.';
 
   return `
     <div class="ttl-tut-backdrop" id="tutorialBackdrop" role="dialog" aria-modal="true" aria-label="${label}">

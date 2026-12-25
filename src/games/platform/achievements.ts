@@ -21,7 +21,8 @@ export interface AchievementDef {
     | 'compass'
     | 'tally'
     | 'dragon'
-    | 'lotus';
+    | 'lotus'
+    | 'path';
   cartouche?: string;
 }
 
@@ -177,6 +178,66 @@ export const ACHIEVEMENTS: ReadonlyArray<AchievementDef> = [
     motif: 'crown',
     cartouche: '3/3',
   },
+  // Y.A.P.P. specific
+  {
+    id: 'yapp_first_path',
+    scope: 'yapp',
+    name: 'First Circuit',
+    category: 'milestone',
+    criteria: 'Complete your first Y.A.P.P. Daily puzzle.',
+    flavor: 'One unbroken trace from start to finish.',
+    motif: 'path',
+    cartouche: 'I',
+  },
+  {
+    id: 'yapp_flawless',
+    scope: 'yapp',
+    name: 'Single Stroke',
+    category: 'skill',
+    criteria: 'Solve any Y.A.P.P. Daily with zero backtracks and zero resets.',
+    flavor: 'Never lifted the pen once.',
+    motif: 'star',
+  },
+  {
+    id: 'yapp_speed_run',
+    scope: 'yapp',
+    name: 'Live Wire',
+    category: 'playful',
+    criteria: 'Complete a Medium or Hard Y.A.P.P. Daily in under 60 seconds.',
+    flavor: 'Current finds the path of least resistance.',
+    motif: 'bolt',
+    cartouche: '1M',
+  },
+  {
+    id: 'yapp_hard_clear',
+    scope: 'yapp',
+    name: 'Master Drafter',
+    category: 'difficulty',
+    criteria: 'Complete a Hard (7×7) Y.A.P.P. Daily puzzle.',
+    flavor: 'Forty-nine squares, ten waypoints, one line.',
+    motif: 'shield',
+    cartouche: '7×7',
+  },
+  {
+    id: 'yapp_hard_flawless',
+    scope: 'yapp',
+    name: 'Copper Perfection',
+    category: 'difficulty',
+    criteria: 'Solve a Hard (7×7) Y.A.P.P. Daily with zero backtracks and zero resets.',
+    flavor: 'Traced the entire blueprint in your head first.',
+    motif: 'crown',
+    cartouche: '★',
+  },
+  {
+    id: 'yapp_triple_sweep',
+    scope: 'yapp',
+    name: 'Full Circuit',
+    category: 'daily',
+    criteria: 'Complete Easy, Medium, and Hard Y.A.P.P. Dailies on the same day.',
+    flavor: 'Closed all three loops before midnight Eastern.',
+    motif: 'triple',
+    cartouche: '3/3',
+  },
   // Cross-game Three Ten Studio achievements
   {
     id: 'studio_streak_3',
@@ -207,6 +268,16 @@ export const ACHIEVEMENTS: ReadonlyArray<AchievementDef> = [
     flavor: 'More than one cartridge in the slot.',
     motif: 'grid',
     cartouche: '2×',
+  },
+  {
+    id: 'studio_hat_trick',
+    scope: 'studio',
+    name: 'Lab Sweep',
+    category: 'daily',
+    criteria: 'Complete a Daily in 3 different Three Ten web games on the same day.',
+    flavor: 'Ricochet, dragons, and circuits — all in one day.',
+    motif: 'crown',
+    cartouche: '3×',
   },
   {
     id: 'studio_10_dailies',
@@ -241,6 +312,7 @@ const MOTIF_PATHS: Record<AchievementDef['motif'], string> = {
   tally: `<path d="M72 64V128M90 64V128M108 64V128M126 64V128M62 114L138 78" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>`,
   dragon: `<path d="M100 52C118 52 132 66 132 84C132 96 123 105 112 108C124 114 130 124 126 136C116 130 107 127 100 127C93 127 84 130 74 136C70 124 76 114 88 108C77 105 68 96 68 84C68 66 82 52 100 52Z" fill="none" stroke="currentColor" stroke-width="5.5"/><circle cx="88" cy="82" r="5" fill="currentColor"/><circle cx="112" cy="82" r="5" fill="currentColor"/><path d="M84 100Q100 110 116 100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>`,
   lotus: `<path d="M100 54C112 72 116 90 100 114C84 90 88 72 100 54Z" fill="currentColor"/><path d="M100 114C116 96 132 88 142 94C132 112 118 122 100 122C82 122 68 112 58 94C68 88 84 96 100 114Z" fill="none" stroke="currentColor" stroke-width="5"/><path d="M74 130H126" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>`,
+  path: `<path d="M68 124V72H100V124H132V72" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="68" cy="124" r="10" fill="currentColor"/><circle cx="100" cy="98" r="8" fill="#f4efe4" stroke="currentColor" stroke-width="5"/><circle cx="132" cy="72" r="10" fill="currentColor"/>`,
 };
 
 /**
@@ -361,11 +433,22 @@ export class StudioProfileStore {
       }
       if (event.tier === 'hard') candidates.push('yads_dragon_tamer');
       if (event.isTripleSweep) candidates.push('yads_triple_sweep');
+    } else if (event.gameId === 'yapp') {
+      candidates.push('yapp_first_path');
+      const flawless = event.resets === 0 && (event.undos ?? event.moves) === 0;
+      if (flawless) candidates.push('yapp_flawless');
+      if ((event.tier === 'medium' || event.tier === 'hard') && event.elapsedSec < 60) {
+        candidates.push('yapp_speed_run');
+      }
+      if (event.tier === 'hard') candidates.push('yapp_hard_clear');
+      if (event.tier === 'hard' && flawless) candidates.push('yapp_hard_flawless');
+      if (event.isTripleSweep) candidates.push('yapp_triple_sweep');
     }
 
     if (state.currentStreak >= 3) candidates.push('studio_streak_3');
     if (state.currentStreak >= 7) candidates.push('studio_streak_7');
     if (todayGames.size >= 2) candidates.push('studio_polymath');
+    if (todayGames.size >= 3) candidates.push('studio_hat_trick');
     if (state.totalDailies >= 10) candidates.push('studio_10_dailies');
 
     const newlyEarned: AchievementDef[] = [];

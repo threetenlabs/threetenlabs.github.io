@@ -1,0 +1,14 @@
+{
+  "name": "Y.A.R.P. — Yet Another Ricochet Puzzle",
+  "short_name": "Y.A.R.P.",
+  "description": "Daily ricochet sliding puzzle with exact optimal move par and global standings.",
+  "start_url": "/yarp/",
+  "scope": "/yarp/",
+  "display": "standalone",
+  "background_color": "#f6f6f2",
+  "theme_color": "#0d1829",
+  "icons": [
+    { "src": "/img/yarp/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/img/yarp/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

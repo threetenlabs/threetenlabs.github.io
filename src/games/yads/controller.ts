@@ -25,6 +25,7 @@ import {
   isGameWon,
   isValidRun,
   peekSafeAutoCollect,
+  runSafeAutoCollect,
   stepOneSafeAutoCollect,
   YADS_TIER_CONFIG,
   type AutoCollectStep,
@@ -161,7 +162,7 @@ export class YadsController {
     return this.isDailyGated() || this.dailyPendingStart;
   }
 
-  startDailyAttempt(): boolean {
+  startDailyAttempt(options?: { deferOpeningAutoCollect?: boolean }): boolean {
     if (this.mode !== 'daily' || !this.signedInUser || this.solved || !this.dailyPendingStart) {
       return false;
     }
@@ -170,6 +171,9 @@ export class YadsController {
     this.startMs = wip.startedAtMs;
     this.resets = wip.resets;
     this.elapsedSec = Math.max(0, Math.floor((this.now() - this.startMs) / 1000));
+    if (!options?.deferOpeningAutoCollect) {
+      runSafeAutoCollect(this.state);
+    }
     return true;
   }
 
@@ -258,7 +262,7 @@ export class YadsController {
 
   private loadDeal(seedStr: string): void {
     this.deal = generateYadsDeal(seedStr, this.tier);
-    this.state = createInitialState(this.deal);
+    this.state = createInitialState(this.deal, { autoCollect: this.mode !== 'free' });
     this.selection = null;
     this.moveLog = [];
     this.undoStack = [];
@@ -294,7 +298,8 @@ export class YadsController {
             this.elapsedSec = Math.max(0, Math.floor((this.now() - this.startMs) / 1000));
           } else {
             this.dailyPendingStart = true;
-            this.startMs = this.now();
+            this.state = createInitialState(this.deal, { autoCollect: false });
+            this.startMs = 0;
             this.resets = 0;
             this.elapsedSec = 0;
           }
@@ -302,6 +307,9 @@ export class YadsController {
           this.lockedCompletion = null;
           this.solved = false;
           this.dailyPendingStart = !this.store.getWip(this.dateKey, this.tier);
+          if (this.dailyPendingStart) {
+            this.state = createInitialState(this.deal, { autoCollect: false });
+          }
           this.elapsedSec = 0;
           this.resets = 0;
         }
@@ -311,7 +319,8 @@ export class YadsController {
       this.solved = false;
       this.dailyPendingStart = false;
       this.resets = 0;
-      this.startMs = this.now();
+      // Hold Free Play clock at 0:00 until the player makes their first move (matches Y.A.S.S.)
+      this.startMs = 0;
       this.elapsedSec = 0;
       this.saveFreeSession(this.deal.seed, this.tier);
     }
@@ -430,7 +439,8 @@ export class YadsController {
       return { wonNow: false, isUnderPar: false, newlyEarned: [] };
     }
     this.solved = true;
-    this.elapsedSec = Math.max(1, Math.floor((this.now() - this.startMs) / 1000));
+    this.elapsedSec =
+      this.startMs > 0 ? Math.max(1, Math.floor((this.now() - this.startMs) / 1000)) : 1;
     const sc = calculateYadsScore({
       moves: this.moveLog.length,
       parMoves: this.deal.parMoves,
@@ -496,6 +506,10 @@ export class YadsController {
     });
     if (!res.ok) {
       return { moved: false, autoCollected: 0, wonNow: false, isUnderPar: false, newlyEarned: [] };
+    }
+
+    if (this.mode === 'free' && this.startMs === 0) {
+      this.startMs = this.now();
     }
 
     this.undoStack.push(snapshot);
@@ -639,7 +653,7 @@ export class YadsController {
       this.solved = false;
       this.freeSolvedScore = null;
       this.freeSolvedSec = 0;
-      this.startMs = this.now();
+      this.startMs = 0;
       this.elapsedSec = 0;
       this.resets = 0;
       this.undos = 0;
@@ -647,7 +661,7 @@ export class YadsController {
       this.resets += 1;
     }
 
-    this.state = createInitialState(this.deal);
+    this.state = createInitialState(this.deal, { autoCollect: this.mode !== 'free' });
     this.selection = null;
     this.moveLog = [];
     this.undoStack = [];
@@ -655,7 +669,7 @@ export class YadsController {
   }
 
   tickElapsed(): number {
-    if (!this.solved && !this.isBoardBlocked()) {
+    if (!this.solved && !this.isBoardBlocked() && this.startMs > 0) {
       this.elapsedSec = Math.max(0, Math.floor((this.now() - this.startMs) / 1000));
     }
     return this.elapsedSec;
