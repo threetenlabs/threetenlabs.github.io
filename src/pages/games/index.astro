@@ -14,8 +14,28 @@ import { EMAIL } from '../../lib/site';
   <section class="section">
     <div class="wrap" style="display:grid;gap:28px">
       <GameCartridge
+        id="yapp"
+        code="04 / New Release"
+        metaNote="Daily Path Puzzle · Free Play"
+        title="Y.A.P.P."
+        subtitle="Yet Another Path Puzzle · Web"
+        description="Trace one continuous copper path through numbered waypoints, navigate around barrier walls, and fill every square on 5×5, 6×6, and 7×7 daily grids."
+        icon="/img/yapp/icon.svg"
+        iconAlt="Y.A.P.P. game icon"
+        screenshot="/img/yapp/board-desktop-800.webp"
+        screenshotAlt="A Y.A.P.P. continuous path puzzle board with glowing copper ribbon, waypoints, and barrier walls"
+        screenshotWidth={800}
+        screenshotHeight={450}
+        stageUrl="threetenlabs.com/yapp"
+        playHref="/yapp/"
+        playLabel="Play Y.A.P.P. free"
+        showStores={false}
+        footerNote="Instant play in any desktop or mobile browser · Shared Three Ten / Y.A.S.S. leaderboard account"
+      />
+
+      <GameCartridge
         id="yads"
-        code="03 / New Release"
+        code="03 / Released"
         metaNote="Daily Solitaire · Free Play"
         title="Y.A.D.S."
         subtitle="Yet Another Dragon Solitaire · Web"
@@ -75,9 +95,9 @@ import { EMAIL } from '../../lib/site';
 
       <div class="panel" style="flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
         <div>
-          <span class="tag"><span class="status-dot" aria-hidden="true"></span>04 / Next in the lab</span>
-          <h2 style="font-size:1.25rem;margin:6px 0 4px">Y.A.P.P. — Yet Another Path Puzzle</h2>
-          <p style="margin:0">Single-stroke continuous pathing around barrier walls is next up on the shared Three Ten daily puzzle platform.</p>
+          <span class="tag"><span class="status-dot" aria-hidden="true"></span>Studio Hub · Up Next</span>
+          <h2 style="font-size:1.25rem;margin:6px 0 4px">Combined Daily Standings &amp; Trophy Room</h2>
+          <p style="margin:0">Now that all four Three Ten cartridges are live, a unified studio leaderboard and achievement catalog is up next.</p>
         </div>
         <a class="btn btn-outline" href={`mailto:${EMAIL}`}>Send feedback</a>
       </div>

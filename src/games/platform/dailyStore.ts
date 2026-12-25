@@ -16,6 +16,7 @@ export interface DailyTierCompletion {
   score: number;
   completedAt: string;
   finalPositions?: [number, number, number, number];
+  finalPath?: number[];
 }
 
 export interface DailyStats {

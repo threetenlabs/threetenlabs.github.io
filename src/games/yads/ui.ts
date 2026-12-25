@@ -12,6 +12,7 @@ import {
   getMsUntilNextEasternMidnight,
   getPuzzleNumber,
 } from '../platform/dailyClock.ts';
+import { watchDailyRollover } from '../platform/dailyRollover.ts';
 import { DailyStore, type DifficultyTier } from '../platform/dailyStore.ts';
 import {
   fetchCloudDailyCompletions,
@@ -423,8 +424,8 @@ export function mountYadsApp(root: HTMLElement): void {
     }, 4600);
   }
 
-  function triggerStartDaily() {
-    if (!ctrl.startDailyAttempt()) return;
+  async function triggerStartDaily() {
+    if (!ctrl.startDailyAttempt({ deferOpeningAutoCollect: true })) return;
     puzzleAudio.play('tile');
     timerFlashing = true;
     if (timerFlashHandle !== null) window.clearTimeout(timerFlashHandle);
@@ -435,6 +436,17 @@ export function mountYadsApp(root: HTMLElement): void {
       if (clock) clock.classList.remove('timer-flash');
     }, 1150);
     render();
+    // Visibly glide any initially exposed Flower / 1 tiles up after Start Daily reveals the table
+    if (ctrl.peekNextAutoCollect()) {
+      isAnimating = true;
+      try {
+        await new Promise((r) => window.setTimeout(r, 220));
+        await drainAutoCollectAnimated();
+      } finally {
+        isAnimating = false;
+        render();
+      }
+    }
   }
 
   async function openProfileModal() {
@@ -1498,6 +1510,7 @@ export function mountYadsApp(root: HTMLElement): void {
     document.querySelectorAll('.yads-drag-ghost').forEach((el) => el.remove());
     root.querySelectorAll('.dragging-source').forEach((el) => el.classList.remove('dragging-source'));
     root.querySelectorAll('.drop-hover').forEach((el) => el.classList.remove('drop-hover'));
+    root.querySelectorAll('.drop-target-active').forEach((el) => el.classList.remove('drop-target-active'));
     dragInfo = null;
   }
 
@@ -1960,6 +1973,191 @@ export function mountYadsApp(root: HTMLElement): void {
     }
   });
 
+  function rectOverlapArea(
+    a: { left: number; top: number; right: number; bottom: number },
+    b: { left: number; top: number; right: number; bottom: number }
+  ): number {
+    const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+    const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    return w > 0 && h > 0 ? w * h : 0;
+  }
+
+  function pointToRectDist(
+    px: number,
+    py: number,
+    r: { left: number; top: number; right: number; bottom: number }
+  ): number {
+    const dx = px < r.left ? r.left - px : px > r.right ? px - r.right : 0;
+    const dy = py < r.top ? r.top - py : py > r.bottom ? py - r.bottom : 0;
+    return Math.hypot(dx, dy);
+  }
+
+  /**
+   * Forgiving card-overlap drop resolver: checks ALL legal drop zones using the
+   * dragged card's full bounding box (not just the single cursor pixel), extends
+   * column hit boxes to the full tableau height, and snaps cleanly unless the
+   * player intentionally drops the card back onto its own origin.
+   */
+  function resolveForgivingDropTarget(
+    info: NonNullable<typeof dragInfo>,
+    clientX: number,
+    clientY: number
+  ): { action: YadsAction; el: HTMLElement } | null {
+    const cardHeight = Math.max(88, Math.min(130, info.width * 1.38));
+    const cardLeft = clientX - info.offsetX;
+    const cardTop = clientY - info.offsetY;
+    const rawCardBox = {
+      left: cardLeft,
+      top: cardTop,
+      right: cardLeft + info.width,
+      bottom: cardTop + cardHeight,
+    };
+    // Expanded forgiveness box so slightly off-center drops still catch legal neighbors
+    const pad = 12;
+    const cardBox = {
+      left: rawCardBox.left - pad,
+      top: rawCardBox.top - pad,
+      right: rawCardBox.right + pad,
+      bottom: rawCardBox.bottom + pad,
+    };
+    const cardCx = (rawCardBox.left + rawCardBox.right) / 2;
+    const cardCy = (rawCardBox.top + rawCardBox.bottom) / 2;
+
+    const tableauRect = root.querySelector<HTMLElement>('.yads-tableau')?.getBoundingClientRect();
+    const tableauBottom = tableauRect ? tableauRect.bottom + 36 : 0;
+
+    // If the player places the card right back on its own origin (>65% overlap), let them cancel cleanly
+    const sourceEl =
+      info.zone === 'col'
+        ? root.querySelector<HTMLElement>(`[data-col="${info.col}"]`)
+        : root.querySelector<HTMLElement>(`[data-free-slot="${info.slot}"]`);
+    let originArea = 0;
+    if (sourceEl) {
+      const sr = sourceEl.getBoundingClientRect();
+      const sBox = {
+        left: sr.left,
+        top: sr.top,
+        right: sr.right,
+        bottom: info.zone === 'col' && tableauBottom ? Math.max(sr.bottom, tableauBottom) : sr.bottom,
+      };
+      originArea = rectOverlapArea(rawCardBox, sBox);
+    }
+
+    const valid = ctrl.getValidDestinations();
+    const candidates: Array<{
+      action: YadsAction;
+      el: HTMLElement;
+      box: { left: number; top: number; right: number; bottom: number };
+      priority: number;
+    }> = [];
+
+    const addCand = (
+      el: HTMLElement | null,
+      action: YadsAction,
+      priority: number,
+      extendToTableauBottom = false
+    ) => {
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      candidates.push({
+        action,
+        el,
+        priority,
+        box: {
+          left: r.left - 6,
+          top: r.top - 6,
+          right: r.right + 6,
+          bottom:
+            extendToTableauBottom && tableauBottom
+              ? Math.max(r.bottom + 12, tableauBottom)
+              : r.bottom + 10,
+        },
+      });
+    };
+
+    // 1. Ready Dragon Lock targets (LOCK button + Free Cells holding matching Dragon)
+    if (info.cards.length === 1 && info.cards[0].kind === 'dragon') {
+      const draggedDragon = info.cards[0].dragon;
+      if (canLockDragon(ctrl.state, draggedDragon)) {
+        addCand(
+          root.querySelector<HTMLElement>(`[data-lock-dragon="${draggedDragon}"]`),
+          { t: 'lock', dragon: draggedDragon },
+          3
+        );
+        for (let s = 0; s < ctrl.state.free.length; s++) {
+          const cell = ctrl.state.free[s];
+          if (cell?.kind === 'card' && cell.card.kind === 'dragon' && cell.card.dragon === draggedDragon) {
+            addCand(
+              root.querySelector<HTMLElement>(`[data-free-slot="${s}"]`),
+              { t: 'lock', dragon: draggedDragon },
+              3
+            );
+          }
+        }
+      }
+    }
+
+    // 2. Foundation target (single movable card)
+    if (valid.foundation && info.cards.length === 1) {
+      const card = info.cards[0];
+      const fKey = card.kind === 'flower' ? 'flower' : card.kind === 'num' ? card.suit : null;
+      if (fKey) {
+        const action: YadsAction =
+          info.zone === 'col' ? { t: 'c2d', from: info.col } : { t: 'f2d', slot: info.slot };
+        addCand(root.querySelector<HTMLElement>(`[data-foundation="${fKey}"]`), action, 2);
+      }
+    }
+
+    // 3. Empty Free Cell targets (single top card from column)
+    if (info.zone === 'col' && info.cards.length === 1) {
+      valid.freeSlots.forEach((s) => {
+        addCand(
+          root.querySelector<HTMLElement>(`[data-free-slot="${s}"]`),
+          { t: 'c2f', from: info.col, slot: s },
+          1
+        );
+      });
+    }
+
+    // 4. Legal Tableau Column targets (extended to full tableau bottom!)
+    valid.columns.forEach((ci) => {
+      if (info.zone === 'col' && ci === info.col) return;
+      const action: YadsAction =
+        info.zone === 'col'
+          ? { t: 'c2c', from: info.col, idx: info.idx, to: ci }
+          : { t: 'f2c', slot: info.slot, to: ci };
+      addCand(root.querySelector<HTMLElement>(`[data-col="${ci}"]`), action, 2, true);
+    });
+
+    let best: { action: YadsAction; el: HTMLElement; score: number; overlap: number } | null = null;
+    const rawCardArea = Math.max(1, info.width * cardHeight);
+
+    for (const c of candidates) {
+      const overlap = rectOverlapArea(cardBox, c.box);
+      const dist = pointToRectDist(cardCx, cardCy, c.box);
+      if (overlap <= 0 && dist > 38) continue;
+
+      // Combine overlap ratio + gentle priority nudge + proximity tie-break
+      const score =
+        overlap > 0
+          ? overlap / rawCardArea + c.priority * 0.04 - dist * 0.0005
+          : 0.001 * (38 - dist) / 38;
+
+      if (!best || score > best.score) {
+        best = { action: c.action, el: c.el, score, overlap };
+      }
+    }
+
+    if (!best) return null;
+
+    // Respect intentional drop-back-on-origin cancel (card barely left its starting slot/column)
+    if (originArea > rawCardArea * 0.62 && best.overlap < originArea * 0.5) {
+      return null;
+    }
+
+    return { action: best.action, el: best.el };
+  }
+
   // Global pointer drag handlers
   window.addEventListener('pointermove', (e) => {
     if (!dragInfo || e.pointerId !== dragInfo.pointerId) return;
@@ -2018,6 +2216,13 @@ export function mountYadsApp(root: HTMLElement): void {
     if (dragInfo.active && dragInfo.ghostEl) {
       dragInfo.ghostEl.style.left = `${e.clientX - dragInfo.offsetX}px`;
       dragInfo.ghostEl.style.top = `${e.clientY - dragInfo.offsetY}px`;
+
+      // Live magnetic preview of the exact target that will catch this card on release
+      const best = resolveForgivingDropTarget(dragInfo, e.clientX, e.clientY);
+      root.querySelectorAll('.drop-target-active').forEach((el) => {
+        if (el !== best?.el) el.classList.remove('drop-target-active');
+      });
+      if (best) best.el.classList.add('drop-target-active');
     }
   });
 
@@ -2038,66 +2243,13 @@ export function mountYadsApp(root: HTMLElement): void {
       return;
     }
 
-    // Active drag ended -> inspect drop target beneath pointer
-    if (info.ghostEl) info.ghostEl.style.display = 'none';
-    const target = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
+    // Active drag ended -> use forgiving card-overlap & magnetic target resolver
+    const resolved = resolveForgivingDropTarget(info, e.clientX, e.clientY);
     cleanupDragGhost();
 
-    if (target) {
-      const lockBtnEl = target.closest<HTMLElement>('[data-lock-dragon]');
-      const colEl = target.closest<HTMLElement>('[data-col]');
-      const freeEl = target.closest<HTMLElement>('[data-free-slot]');
-      const foundEl = target.closest<HTMLElement>('[data-foundation]');
-
-      // Intuitive Dragon Lock by dragging a ready Dragon directly onto the LOCK button!
-      if (lockBtnEl && info.cards.length === 1 && info.cards[0].kind === 'dragon') {
-        const draggedDragon = info.cards[0].dragon;
-        if (canLockDragon(ctrl.state, draggedDragon)) {
-          executeAction({ t: 'lock', dragon: draggedDragon }, true);
-          return;
-        }
-      }
-
-      if (foundEl) {
-        if (info.zone === 'col' && info.cards.length === 1) {
-          executeAction({ t: 'c2d', from: info.col }, true);
-          return;
-        }
-        if (info.zone === 'free') {
-          executeAction({ t: 'f2d', slot: info.slot }, true);
-          return;
-        }
-      }
-      if (freeEl && info.cards.length === 1) {
-        const dstSlot = Number(freeEl.dataset.freeSlot);
-        const existingCell = ctrl.state.free[dstSlot];
-        // Intuitive Dragon Lock by dragging a ready Dragon onto a Free Cell holding a matching Dragon!
-        if (
-          info.cards[0].kind === 'dragon' &&
-          existingCell?.kind === 'card' &&
-          existingCell.card.kind === 'dragon' &&
-          existingCell.card.dragon === info.cards[0].dragon &&
-          canLockDragon(ctrl.state, info.cards[0].dragon)
-        ) {
-          executeAction({ t: 'lock', dragon: info.cards[0].dragon }, true);
-          return;
-        }
-        if (info.zone === 'col') {
-          executeAction({ t: 'c2f', from: info.col, slot: dstSlot }, true);
-          return;
-        }
-      }
-      if (colEl) {
-        const dstCol = Number(colEl.dataset.col);
-        if (info.zone === 'col' && dstCol !== info.col) {
-          executeAction({ t: 'c2c', from: info.col, idx: info.idx, to: dstCol }, true);
-          return;
-        }
-        if (info.zone === 'free') {
-          executeAction({ t: 'f2c', slot: info.slot, to: dstCol }, true);
-          return;
-        }
-      }
+    if (resolved) {
+      executeAction(resolved.action, true);
+      return;
     }
 
     ctrl.clearSelection();
@@ -2186,6 +2338,11 @@ export function mountYadsApp(root: HTMLElement): void {
     const cd = document.getElementById('yadsCountdown');
     if (cd) cd.textContent = formatCountdown(getMsUntilNextEasternMidnight());
   }, 500);
+
+  watchDailyRollover({
+    mountedDateKey: dateKey,
+    isMidAttempt: () => !ctrl.solved && !ctrl.isBoardBlocked() && ctrl.moveLog.length > 0,
+  });
 
   render();
 }

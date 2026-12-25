@@ -9,7 +9,9 @@ export type SoundCue =
   | 'perfect'
   | 'tile'
   | 'collect'
-  | 'gong';
+  | 'gong'
+  | 'step'
+  | 'retract';
 
 class PuzzleAudio {
   private ctx: AudioContext | null = null;
@@ -113,7 +115,22 @@ class PuzzleAudio {
         this.tone(392, 0.32, 'triangle', 0.055, 0.01, 384);
         this.tone(587.33, 0.24, 'sine', 0.04, 0.025, 580);
         break;
+      case 'step':
+        this.tone(420, 0.042, 'sine', 0.032, 0, 490);
+        break;
+      case 'retract':
+        this.tone(330, 0.045, 'sine', 0.03, 0, 265);
+        break;
     }
+  }
+
+  /** Plays a rising pentatonic bell chime as the player connects waypoints 1..10 in Y.A.P.P. */
+  playWaypoint(num: number) {
+    if (this.muted) return;
+    const scale = [392, 440, 493.88, 587.33, 659.25, 783.99, 880, 987.77, 1174.66, 1318.51];
+    const freq = scale[Math.max(0, Math.min(scale.length - 1, num - 1))];
+    this.tone(freq, 0.14, 'triangle', 0.06, 0, freq * 1.015);
+    this.tone(freq * 2, 0.08, 'sine', 0.024, 0.01);
   }
 }
 

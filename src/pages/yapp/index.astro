@@ -1,0 +1,57 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../games/yapp/yapp.css';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'VideoGame',
+    name: 'Y.A.P.P. — Yet Another Path Puzzle',
+    genre: ['Puzzle', 'Logic'],
+    playMode: 'SinglePlayer',
+    applicationCategory: 'Game',
+    operatingSystem: 'Web Browser',
+    url: 'https://www.threetenlabs.com/yapp/',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Three Ten Labs',
+      url: 'https://www.threetenlabs.com/',
+    },
+  },
+];
+---
+<Base
+  title="Y.A.P.P. — Yet Another Path Puzzle"
+  description="Play Y.A.P.P. (Yet Another Path Puzzle) free in your browser. Trace one continuous path through numbered waypoints around barrier walls on Easy, Medium, and Hard daily grids."
+  canonical="/yapp/"
+  ogImage="/img/yapp/board-desktop.webp"
+  favicon="/img/yapp/icon.svg"
+  appleTouchIcon="/img/yapp/apple-touch-icon.png"
+  manifest="/yapp/manifest.webmanifest"
+  appTitle="Y.A.P.P."
+  themeColor="#0b1324"
+  jsonLd={jsonLd}
+>
+  <section class="yapp-page lab-grid">
+    <div class="wrap">
+      <div id="yapp-app" aria-live="polite">
+        <div style="text-align:center;padding:56px 16px;color:var(--muted);">
+          Loading Y.A.P.P. puzzle board…
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import { mountYapp } from '../../games/yapp/ui';
+    const root = document.getElementById('yapp-app');
+    if (root) {
+      mountYapp(root);
+    }
+  </script>
+</Base>

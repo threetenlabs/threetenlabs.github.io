@@ -17,6 +17,8 @@
     "../src/games/yarp/types.ts",
     "../src/games/yads/engine.ts",
     "../src/games/yads/types.ts",
+    "../src/games/yapp/engine.ts",
+    "../src/games/yapp/types.ts",
     "../src/games/platform/rng.ts",
     "../src/games/platform/dailyClock.ts",
     "../src/games/platform/dailyStore.ts"

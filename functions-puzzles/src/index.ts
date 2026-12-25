@@ -13,6 +13,12 @@ import {
 } from '../../src/games/yads/engine.ts';
 import type { YadsAction } from '../../src/games/yads/types.ts';
 import {
+  calculateYappScore,
+  generateYappBoard,
+  getYappDailySeed,
+  verifyYappSolution,
+} from '../../src/games/yapp/engine.ts';
+import {
   calculateYarpScore,
   generateBoard,
   getDailySeed,
@@ -96,7 +102,7 @@ export const submitPuzzleScore = onCall({ enforceAppCheck: false }, async (reque
     resets?: number;
   };
 
-  if (gameId !== 'yarp' && gameId !== 'yads') {
+  if (gameId !== 'yarp' && gameId !== 'yads' && gameId !== 'yapp') {
     throw new HttpsError('invalid-argument', `Unsupported gameId: ${String(gameId)}`);
   }
   if (typeof dateKey !== 'string' || !isAllowedDateKey(dateKey)) {
@@ -105,7 +111,7 @@ export const submitPuzzleScore = onCall({ enforceAppCheck: false }, async (reque
   if (typeof tier !== 'string' || !VALID_TIERS.has(tier)) {
     throw new HttpsError('invalid-argument', `Invalid tier: ${String(tier)}`);
   }
-  const maxMoves = gameId === 'yads' ? 600 : 250;
+  const maxMoves = gameId === 'yads' ? 600 : gameId === 'yapp' ? 64 : 250;
   if (!Array.isArray(movesLog) || movesLog.length === 0 || movesLog.length > maxMoves) {
     throw new HttpsError('invalid-argument', 'Invalid move log length.');
   }
@@ -156,7 +162,7 @@ export const submitPuzzleScore = onCall({ enforceAppCheck: false }, async (reque
       resets: safeResets,
       tier: typedTier,
     }).total;
-  } else {
+  } else if (gameId === 'yads') {
     const deal = generateYadsDeal(getYadsDailySeed(dateKey), typedTier);
     const verification = verifyYadsSolution(deal, movesLog as YadsAction[]);
     if (!verification.valid || !verification.won) {
@@ -175,6 +181,26 @@ export const submitPuzzleScore = onCall({ enforceAppCheck: false }, async (reque
       parMoves: deal.parMoves,
       elapsedSec: safeElapsed,
       undos: safeUndos,
+      resets: safeResets,
+      tier: typedTier,
+    }).total;
+  } else {
+    const board = generateYappBoard(getYappDailySeed(dateKey), typedTier);
+    const verification = verifyYappSolution(board, movesLog as number[]);
+    if (!verification.valid || !verification.solved) {
+      logger.warn('Rejected invalid Y.A.P.P. solution', {
+        uid: auth.uid,
+        dateKey,
+        tier,
+        reason: verification.reason,
+      });
+      throw new HttpsError('invalid-argument', 'Submitted path does not solve this puzzle.');
+    }
+    verifiedMoves = safeUndos; // tracks trims/backtracks cleanly for leaderboard detail
+    optimalOrPar = 0;
+    totalScore = calculateYappScore({
+      elapsedSec: safeElapsed,
+      backtracks: safeUndos,
       resets: safeResets,
       tier: typedTier,
     }).total;

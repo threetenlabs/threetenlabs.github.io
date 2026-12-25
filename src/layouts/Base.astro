@@ -14,8 +14,27 @@ interface Props {
   noindex?: boolean;
   /** Turns the page into a forwarder: crawlers and browsers both follow it. */
   redirectTo?: string;
+  /** Optional per-game Home Screen / PWA metadata overrides. */
+  favicon?: string;
+  appleTouchIcon?: string;
+  manifest?: string;
+  appTitle?: string;
+  themeColor?: string;
 }
-const { title, description, canonical, ogImage = '/img/brand/og.png', jsonLd = [], noindex = false, redirectTo } = Astro.props;
+const {
+  title,
+  description,
+  canonical,
+  ogImage = '/img/brand/og.png',
+  jsonLd = [],
+  noindex = false,
+  redirectTo,
+  favicon,
+  appleTouchIcon = '/img/brand/apple-touch-icon.png',
+  manifest,
+  appTitle,
+  themeColor = '#f6f6f2',
+} = Astro.props;
 const canonicalUrl = new URL(canonical ?? redirectTo ?? Astro.url.pathname, SITE).href;
 const fullTitle = title.includes('Three Ten Labs') ? title : `${title} | Three Ten Labs`;
 const org = {
@@ -45,10 +64,20 @@ const org = {
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={new URL(ogImage, SITE).href} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#f6f6f2" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" href="/img/brand/favicon-32.png" />
-    <link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png" />
+    <meta name="theme-color" content={themeColor} />
+    {appTitle && <meta name="apple-mobile-web-app-title" content={appTitle} />}
+    {appTitle && <meta name="apple-mobile-web-app-capable" content="yes" />}
+    {appTitle && <meta name="mobile-web-app-capable" content="yes" />}
+    {favicon ? (
+      <link rel="icon" type="image/svg+xml" href={favicon} />
+    ) : (
+      <>
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" type="image/png" href="/img/brand/favicon-32.png" />
+      </>
+    )}
+    <link rel="apple-touch-icon" sizes="180x180" href={appleTouchIcon} />
+    {manifest && <link rel="manifest" href={manifest} />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

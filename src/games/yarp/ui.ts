@@ -12,6 +12,7 @@ import {
   getPreviousDateKey,
   getPuzzleNumber,
 } from '../platform/dailyClock.ts';
+import { watchDailyRollover } from '../platform/dailyRollover.ts';
 import { DailyStore, type DifficultyTier } from '../platform/dailyStore.ts';
 import {
   fetchCloudDailyCompletions,
@@ -1472,6 +1473,11 @@ export function mountYarpApp(root: HTMLElement): void {
     const cd = document.getElementById('yarpCountdown');
     if (cd) cd.textContent = formatCountdown(getMsUntilNextEasternMidnight());
   }, 500);
+
+  watchDailyRollover({
+    mountedDateKey: dateKey,
+    isMidAttempt: () => !ctrl.solved && !ctrl.isBoardBlocked() && ctrl.movesLog.length > 0,
+  });
 
   render();
 }

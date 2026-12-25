@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 const must = [
   '.well-known/apple-app-site-association', '.well-known/assetlinks.json',
   'app-ads.txt', 'ads.txt', 'CNAME', '.nojekyll', 'google52cec0dfdf19e73f.html', 'robots.txt',
-  'index.html', 'yass/index.html', 'yass/privacy/index.html', 'yarp/index.html', 'yads/index.html', 'games/yass/index.html',
+  'index.html', 'yass/index.html', 'yass/privacy/index.html', 'yarp/index.html', 'yads/index.html', 'yapp/index.html', 'games/yass/index.html',
   'games/yass/faq/index.html', 'games/yass/delete/index.html', 'game/solitaire/share/index.html',
   'support/index.html', '404.html', 'sitemap-index.xml',
 ];

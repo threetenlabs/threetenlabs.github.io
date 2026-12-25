@@ -196,8 +196,31 @@ describe('Y.A.D.S. Controller Regression Suite', () => {
 
     const step = ctrl.stepAutoCollect();
     assert.equal(step.step?.toFoundation, 'crimson');
+    assert.equal(step.step?.card.kind, 'num');
     assert.equal(ctrl.state.foundations.crimson, 9);
     assert.equal(step.wonNow, true);
     assert.equal(ctrl.solved, true);
+  });
+
+  it('keeps Free Play table untouched (no premature auto-collect) and clock at 0:00 until Move 1', () => {
+    const { ctrl, advanceSec } = makeHarness();
+    assert.equal(ctrl.mode, 'free');
+
+    // Foundations start completely empty even if a Lotus or 1 sits at the bottom of a column
+    assert.equal(ctrl.state.flowerCollected, false);
+    assert.equal(ctrl.state.foundations.crimson, 0);
+    assert.equal(ctrl.state.foundations.jade, 0);
+    assert.equal(ctrl.state.foundations.ink, 0);
+
+    // Clock stays cleanly at 0:00 before the player makes their first move
+    advanceSec(45);
+    assert.equal(ctrl.tickElapsed(), 0);
+
+    // First move starts the clock
+    const colIdx = ctrl.state.columns.findIndex((c) => c.length > 0);
+    const out = ctrl.performAction({ t: 'c2f', from: colIdx, slot: 0 });
+    assert.equal(out.moved, true);
+    advanceSec(12);
+    assert.equal(ctrl.tickElapsed(), 12);
   });
 });

@@ -4,7 +4,7 @@
  *  - Game Switcher dropdown anchored on the game icon + title (`Y.A.R.P. ▾` / `Y.A.D.S. ▾`)
  */
 
-export type ActiveGameId = 'yarp' | 'yads';
+export type ActiveGameId = 'yarp' | 'yads' | 'yapp';
 
 interface SwitcherGame {
   id: 'yass' | 'yarp' | 'yads' | 'yapp';
@@ -44,9 +44,9 @@ const CATALOG_GAMES: readonly SwitcherGame[] = [
     id: 'yapp',
     num: '04',
     name: 'Y.A.P.P.',
-    tagline: 'Path Puzzle · Soon',
-    href: null,
-    icon: null,
+    tagline: 'Path Puzzle',
+    href: '/yapp/',
+    icon: '/img/yapp/icon.svg',
   },
 ];
 

@@ -436,6 +436,15 @@
   background: rgba(244, 198, 104, 0.1);
 }
 
+.yads-col.drop-target-active,
+.yads-slot.drop-target-active,
+.yads-dragon-btn.drop-target-active {
+  border-style: solid !important;
+  border-color: #fde68a !important;
+  background: rgba(244, 198, 104, 0.24) !important;
+  box-shadow: 0 0 0 3px rgba(253, 230, 138, 0.8), 0 0 18px rgba(244, 198, 104, 0.45);
+}
+
 /* Lacquered Ivory Mahjong-Inspired Playing Tiles (Unclipped Overlap!) */
 .yads-card {
   width: 100%;

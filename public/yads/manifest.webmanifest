@@ -1,0 +1,14 @@
+{
+  "name": "Y.A.D.S. — Yet Another Dragon Solitaire",
+  "short_name": "Y.A.D.S.",
+  "description": "Guaranteed-winnable daily dragon solitaire card puzzle with global standings.",
+  "start_url": "/yads/",
+  "scope": "/yads/",
+  "display": "standalone",
+  "background_color": "#103228",
+  "theme_color": "#103228",
+  "icons": [
+    { "src": "/img/yads/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/img/yads/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
